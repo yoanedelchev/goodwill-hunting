@@ -1,0 +1,1475 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Goodwill Hunting</title>
+<meta name="claude:search" content="A phone quiz app for accounting, finance and valuation practice. Pick a topic, answer questions whose numbers change every time, and track mastery and mistakes. Dark design with yellow, lavender and orange cards and cartoon mascots.">
+<meta name="theme-color" content="#1b1b1b">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Goodwill">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&family=Unbounded:wght@500;600;700&display=swap">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<style>
+:root{--bg:#1b1b1b;--card:#262626;--y:#f5f38c;--l:#d9c2fa;--o:#e07a55;--w:#fff;--mut:#9b9b9b;--ink:#1b1b1b;
+  --head:"Unbounded","Avenir Next",system-ui,sans-serif;--body:"Instrument Sans",-apple-system,system-ui,sans-serif}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{background:var(--bg);color:var(--w);font-family:var(--body);min-height:100%;overscroll-behavior-y:none}
+body{font-size:16px;line-height:1.4}
+#app{max-width:480px;margin:0 auto;padding:calc(env(safe-area-inset-top) + 16px) 18px calc(env(safe-area-inset-bottom) + 100px);min-height:100vh;min-height:100dvh}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;background:none;border:0}
+button:focus-visible,input:focus-visible{outline:3px solid var(--l);outline-offset:2px}
+h1,h2,h3{font-family:var(--head);font-weight:600;letter-spacing:-.01em;line-height:1.2}
+h1{font-size:28px}h2{font-size:19px;margin:26px 0 12px}h3{font-size:14px}
+
+.top{display:flex;align-items:center;gap:12px}
+.avatar{width:46px;height:46px;border-radius:50%;background:var(--y);flex:none;display:grid;place-items:center}
+.top .hi{font-family:var(--head);color:var(--l);font-size:15px;flex:1}
+.top .hi small{display:block;color:var(--mut);font-family:var(--body);font-size:13px}
+.streak{border:1px solid var(--y);color:var(--y);border-radius:99px;padding:5px 12px;font-size:13px;white-space:nowrap}
+
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+.chip{border:1px solid var(--w);border-radius:99px;padding:6px 16px;font-size:13px;min-height:34px}
+.chip.on{background:var(--y);border-color:var(--y);color:var(--ink)}
+
+.hero{margin-top:22px;background:var(--y);color:var(--ink);border-radius:22px;padding:20px;position:relative;overflow:hidden;width:100%;text-align:left;display:block;min-height:168px}
+.hero h1{font-size:22px;max-width:62%}
+.hero p{font-size:13px;margin-top:6px;max-width:58%}
+.pill{display:inline-block;background:var(--ink);color:var(--w);border-radius:99px;padding:5px 12px;font-size:12px;margin:14px 6px 0 0}
+.hero svg{position:absolute;right:-6px;bottom:-10px;width:140px;height:150px}
+
+.row{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;margin:0 -18px;padding:0 18px 4px;scroll-padding:0 18px;scrollbar-width:none}
+.row::-webkit-scrollbar{display:none}
+.course{flex:none;width:170px;height:180px;border-radius:18px;color:var(--ink);padding:14px;position:relative;overflow:hidden;scroll-snap-align:start;text-align:left;display:flex;flex-direction:column}
+.course h3{position:relative;z-index:1;padding-right:6px}
+.course .big{margin-top:auto;font-family:var(--head);font-weight:700;font-size:22px;position:relative;z-index:1}
+.course .meta{display:flex;gap:6px;margin-top:6px;position:relative;z-index:1}
+.course .meta span{background:var(--ink);color:var(--w);border-radius:99px;font-size:11px;padding:3px 9px;white-space:nowrap}
+.course svg{position:absolute;right:-14px;bottom:22px;width:84px;height:90px;opacity:.95}
+.c0{background:var(--y)}.c1{background:var(--l)}.c2{background:var(--o)}.c3{background:#fff}
+
+.list{display:flex;flex-direction:column;gap:10px}
+.item{display:flex;align-items:center;gap:12px;background:var(--card);border-radius:16px;padding:13px 14px;text-align:left;width:100%}
+.dot{width:40px;height:40px;border-radius:12px;flex:none;display:grid;place-items:center;color:var(--ink);font-family:var(--head);font-size:12px;font-weight:700}
+.item .t{flex:1;min-width:0}
+.item .t b{display:block;font-weight:600;font-size:15px}
+.item .t small{color:var(--mut);font-size:12px}
+.bar{height:5px;background:#3a3a3a;border-radius:9px;margin-top:6px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--y)}
+
+.tabs{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + 12px);width:min(444px,calc(100% - 28px));background:#2c2c2c;border-radius:99px;display:flex;padding:7px;z-index:5}
+.tabs button{flex:1;border-radius:99px;padding:8px 0;font-size:12px;color:var(--mut);min-height:44px}
+.tabs button.on{background:var(--l);color:var(--ink);font-weight:600}
+
+.qhead{display:flex;align-items:center;gap:12px}
+.x{width:40px;height:40px;border-radius:50%;border:1px solid #555;flex:none;font-size:18px}
+.qhead .bar{flex:1;height:8px;margin:0}
+.qhead .n{font-size:13px;color:var(--mut);min-width:48px;text-align:right}
+.qcard{margin-top:18px;border-radius:22px;padding:20px;color:var(--ink);min-height:170px}
+.qcard .tag{font-size:12px;border:1px solid var(--ink);border-radius:99px;padding:3px 10px;display:inline-block}
+.qcard p{margin-top:14px;font-size:18px;font-weight:500;line-height:1.45}
+.opts{display:flex;flex-direction:column;gap:10px;margin-top:16px}
+.opt{border:1px solid #555;border-radius:99px;padding:14px 20px;text-align:left;font-family:var(--head);font-size:15px;min-height:52px;width:100%}
+.opt.right{background:var(--y);border-color:var(--y);color:var(--ink)}
+.opt.wrong{background:var(--o);border-color:var(--o);color:var(--ink)}
+.opt:disabled{cursor:default}
+.answer{width:100%;background:var(--card);border:1px solid #555;border-radius:99px;padding:14px 20px;font-size:18px;margin-top:16px}
+.why{margin-top:14px;background:var(--card);border-radius:18px;padding:16px;font-size:14px}
+.why b{display:block;font-family:var(--head);font-size:14px;margin-bottom:6px}
+.btn{display:block;width:100%;border-radius:99px;background:var(--l);color:var(--ink);font-weight:600;padding:15px;margin-top:14px;text-align:center}
+.btn.ghost{background:none;border:1px solid var(--y);color:var(--y)}
+.link{display:block;margin:14px auto 0;text-decoration:underline;color:var(--mut);font-size:14px}
+
+.result{text-align:center;padding-top:20px}
+.result .score{font-family:var(--head);font-weight:700;font-size:64px;color:var(--y);margin-top:8px}
+.result svg{width:180px;height:190px}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:16px}
+.stat{border-radius:18px;padding:16px;color:var(--ink)}
+.stat b{display:block;font-family:var(--head);font-size:26px}
+.stat span{font-size:12px}
+.empty{color:var(--mut);margin-top:16px;font-size:14px}
+.seg{display:flex;gap:8px;margin-top:10px}
+@media (prefers-reduced-motion:no-preference){.qcard,.why{animation:in .25s ease}@keyframes in{from{opacity:0;transform:translateY(8px)}}}
+
+.tabs[hidden]{display:none}
+</style>
+</head>
+<body>
+<main id="app"></main>
+<nav class="tabs" id="tabs"><button data-tab="home">Home</button><button data-tab="practice">Practice</button><button data-tab="stats">Progress</button></nav>
+<script>
+// Question engine: every entry is a template; numbers are re-rolled each time it is asked.
+const BANK = [];
+
+function spec(u, lo, hi, step, scale) {
+  return { u, gen: r => {
+    const n = Math.floor((hi - lo) / step + 1e-9);
+    const v = lo + step * Math.floor(r() * (n + 1));
+    return Math.round(v * 1e6) / 1e6 / (scale || 1);
+  } };
+}
+const M = (lo, hi, s = 10) => spec('$m', lo, hi, s);        // $ millions
+const D = (lo, hi, s = 1) => spec('$', lo, hi, s);          // dollars
+const P = (lo, hi, s = 1) => spec('%', lo, hi, s, 100);     // percent, stored as decimal
+const X = (lo, hi, s = 0.5) => spec('x', lo, hi, s);        // multiple
+const N = (lo, hi, s = 1) => spec('n', lo, hi, s);          // plain number
+const Y = (lo, hi, s = 1) => spec('y', lo, hi, s);          // years
+const SH = (lo, hi, s = 5) => spec('sh', lo, hi, s);        // millions of shares
+const U = (lo, hi, s = 100) => spec('u', lo, hi, s);        // units
+const F = (u, fn) => ({ u, derive: fn });                   // derived from earlier variables
+
+// G(topicId, variables, [[question, answerFn, unit, explanation, ...wrongAnswerFns], ...])
+function G(topic, vars, list) {
+  list.forEach(it => BANK.push({
+    id: topic + ':' + BANK.length, topic, vars,
+    q: it[0], f: it[1], u: it[2], e: it[3], w: it.slice(4)
+  }));
+}
+
+function num(v, dp) {
+  return v.toLocaleString('en-US', { maximumFractionDigits: dp, minimumFractionDigits: 0 });
+}
+function fmt(v, u) {
+  const s = v < -1e-9 ? '−' : '';
+  const a = Math.abs(v);
+  switch (u) {
+    case '$m': return s + '$' + num(a, 1) + 'm';
+    case '$': return s + '$' + (Math.abs(a - Math.round(a)) < 0.005 ? num(a, 0)
+      : a.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }));
+    case '%': return s + num(a * 100, 2) + '%';
+    case 'x': return s + num(a, 2) + 'x';
+    case 'y': return s + num(a, 2) + ' years';
+    case 'd': return s + num(a, 1) + ' days';
+    case 'sh': return s + num(a, 2) + 'm shares';
+    case 'u': return s + num(a, 0) + ' units';
+    default: return s + num(a, 2);
+  }
+}
+
+function fill(t, v, units) {
+  return t.replace(/\{(\w+)\}/g, (m, k) => (k in v ? fmt(v[k], units[k]) : m));
+}
+
+function make(tpl, r = Math.random) {
+  let v, units, ans;
+  for (let tries = 0; tries < 60; tries++) {
+    v = {}; units = {};
+    for (const k in tpl.vars) {
+      const s = tpl.vars[k];
+      v[k] = s.derive ? s.derive(v) : s.gen(r);
+      units[k] = s.u;
+    }
+    ans = tpl.f(v);
+    if (Number.isFinite(ans) && /[1-9]/.test(fmt(ans, tpl.u))) break;
+  }
+  const correct = fmt(ans, tpl.u);
+  const seen = new Set([correct]);
+  const wrong = [];
+  const add = x => {
+    if (wrong.length >= 3 || !Number.isFinite(x)) return;
+    if (ans > 0 && x <= 0) return;
+    const s = fmt(x, tpl.u);
+    if (seen.has(s)) return;
+    seen.add(s); wrong.push(s);
+  };
+  // Common mistakes first (at most two, so the pattern is not predictable), then near misses.
+  tpl.w.map(g => [r(), g]).sort((a, b) => a[0] - b[0]).slice(0, 2).forEach(p => add(p[1](v)));
+  const near = [0.8, 1.2, 0.9, 1.1, 0.75, 1.25, 1.5, 0.5].map(k => ans * k);
+  if (tpl.u === '%') near.push(ans + 0.01, ans - 0.01, ans + 0.02, ans - 0.02);
+  if (tpl.u === 'y' || tpl.u === 'x') near.push(ans + 1, ans - 1, ans + 0.5);
+  near.map(x => [r(), x]).sort((a, b) => a[0] - b[0]).forEach(p => add(p[1]));
+  for (let i = 1; wrong.length < 3 && i < 50; i++) add(ans + i * (tpl.u === '%' ? 0.005 : 1));
+  const options = [correct, ...wrong].map(x => [r(), x]).sort((a, b) => a[0] - b[0]).map(p => p[1]);
+  return {
+    id: tpl.id, topic: tpl.topic, unit: tpl.u, value: ans,
+    text: fill(tpl.q, v, units), correct, options,
+    explain: fill(tpl.e, v, units) + ' = ' + correct
+  };
+}
+
+// ---------- Balance sheet & the accounting equation ----------
+G('bs', { a: M(800, 2000), l: M(200, 700) }, [
+  ['Total assets are {a} and total liabilities are {l}. What is shareholders\' equity?', v => v.a - v.l, '$m', 'Equity = Assets − Liabilities = {a} − {l}', v => v.a + v.l],
+]);
+G('bs', { l: M(200, 900), e: M(300, 900) }, [
+  ['Liabilities are {l} and equity is {e}. What are total assets?', v => v.l + v.e, '$m', 'Assets = Liabilities + Equity = {l} + {e}', v => Math.abs(v.e - v.l)],
+]);
+G('bs', { a: M(900, 2000), e: M(300, 800) }, [
+  ['A firm has {a} of assets and {e} of equity. What are total liabilities?', v => v.a - v.e, '$m', 'Liabilities = Assets − Equity = {a} − {e}', v => v.a + v.e],
+  ['A firm has {a} of assets and {e} of equity. What is its liabilities-to-equity ratio?', v => (v.a - v.e) / v.e, 'x', '(Assets − Equity) ÷ Equity = ({a} − {e}) ÷ {e}', v => v.a / v.e],
+  ['A firm has {a} of assets and {e} of equity. What share of assets is financed by equity?', v => v.e / v.a, '%', 'Equity ÷ Assets = {e} ÷ {a}', v => 1 - v.e / v.a],
+]);
+G('bs', { cash: M(50, 300), ar: M(50, 300), inv: M(50, 300), ppe: M(300, 900), gw: M(50, 400) }, [
+  ['Cash {cash}, receivables {ar}, inventory {inv}, net PP&E {ppe}, goodwill {gw}. What are total current assets?', v => v.cash + v.ar + v.inv, '$m', 'Cash + AR + Inventory = {cash} + {ar} + {inv}', v => v.cash + v.ar + v.inv + v.ppe],
+  ['Cash {cash}, receivables {ar}, inventory {inv}, net PP&E {ppe}, goodwill {gw}. What are total assets?', v => v.cash + v.ar + v.inv + v.ppe + v.gw, '$m', '{cash} + {ar} + {inv} + {ppe} + {gw}', v => v.cash + v.ar + v.inv + v.ppe],
+  ['Cash {cash}, receivables {ar}, inventory {inv}, net PP&E {ppe}, goodwill {gw}. What are tangible assets (exclude goodwill)?', v => v.cash + v.ar + v.inv + v.ppe, '$m', '{cash} + {ar} + {inv} + {ppe}', v => v.cash + v.ar + v.inv + v.ppe + v.gw],
+]);
+G('bs', { ap: M(50, 250), acc: M(20, 120), std: M(30, 200), ltd: M(200, 800), dtl: M(10, 90) }, [
+  ['Accounts payable {ap}, accrued expenses {acc}, short-term debt {std}, long-term debt {ltd}, deferred tax liability {dtl}. What are current liabilities?', v => v.ap + v.acc + v.std, '$m', 'AP + Accruals + Short-term debt = {ap} + {acc} + {std}', v => v.ap + v.acc + v.std + v.ltd],
+  ['Accounts payable {ap}, accrued expenses {acc}, short-term debt {std}, long-term debt {ltd}, deferred tax liability {dtl}. What is total debt?', v => v.std + v.ltd, '$m', 'Short-term + long-term debt = {std} + {ltd} (payables and accruals are not debt)', v => v.std + v.ltd + v.ap + v.acc],
+  ['Accounts payable {ap}, accrued expenses {acc}, short-term debt {std}, long-term debt {ltd}, deferred tax liability {dtl}. What are total liabilities?', v => v.ap + v.acc + v.std + v.ltd + v.dtl, '$m', '{ap} + {acc} + {std} + {ltd} + {dtl}', v => v.ap + v.acc + v.std + v.ltd],
+]);
+G('bs', { re0: M(300, 900), ni: M(60, 250), div: M(10, 50, 5) }, [
+  ['Opening retained earnings {re0}, net income {ni}, dividends {div}. What is closing retained earnings?', v => v.re0 + v.ni - v.div, '$m', 'Opening RE + NI − Dividends = {re0} + {ni} − {div}', v => v.re0 + v.ni, v => v.re0 + v.ni + v.div],
+]);
+G('bs', { re0: M(300, 900), ni: M(60, 250), div: M(10, 50, 5), re1: F('$m', v => v.re0 + v.ni - v.div) }, [
+  ['Retained earnings went from {re0} to {re1} and net income was {ni}. What dividends were paid?', v => v.div, '$m', 'Opening RE + NI − Closing RE = {re0} + {ni} − {re1}', v => v.re1 - v.re0],
+  ['Retained earnings went from {re0} to {re1} and dividends were {div}. What was net income?', v => v.ni, '$m', 'Closing RE − Opening RE + Dividends = {re1} − {re0} + {div}', v => v.re1 - v.re0],
+  ['Retained earnings closed at {re1} after net income of {ni} and dividends of {div}. What was opening retained earnings?', v => v.re0, '$m', 'Closing RE − NI + Dividends = {re1} − {ni} + {div}', v => v.re1 + v.ni - v.div],
+]);
+G('bs', { e0: M(500, 1500), ni: M(80, 250), div: M(10, 60, 5), iss: M(20, 150), bb: M(20, 100) }, [
+  ['Equity opens at {e0}. Net income {ni}, dividends {div}, new shares issued {iss}, buybacks {bb}. What is closing equity?', v => v.e0 + v.ni - v.div + v.iss - v.bb, '$m', '{e0} + {ni} − {div} + {iss} − {bb}', v => v.e0 + v.ni + v.iss, v => v.e0 + v.ni - v.div + v.iss + v.bb],
+]);
+G('bs', { a0: M(800, 1500), da: M(50, 300), dl: M(20, 150) }, [
+  ['A company with {a0} of assets sees assets rise by {da} and liabilities rise by {dl}. By how much did equity rise?', v => v.da - v.dl + (v.da <= v.dl ? NaN : 0), '$m', 'ΔEquity = ΔAssets − ΔLiabilities = {da} − {dl}', v => v.da + v.dl],
+]);
+G('bs', { b: M(200, 800), loan: M(50, 300), buy: M(20, 180) }, [
+  ['Total assets are {b}. The firm borrows {loan} and then spends {buy} of cash on equipment. What are total assets now?', v => v.b + v.loan, '$m', 'Borrowing adds assets; swapping cash for equipment does not change the total: {b} + {loan}', v => v.b + v.loan + v.buy, v => v.b + v.loan - v.buy],
+]);
+G('bs', { a: M(800, 1600), pay: M(20, 200), coll: M(20, 200) }, [
+  ['Total assets are {a}. The firm pays {pay} of accounts payable and collects {coll} of receivables. What are total assets now?', v => v.a - v.pay, '$m', 'Paying AP shrinks assets and liabilities; collecting AR only swaps assets: {a} − {pay}', v => v.a - v.pay + v.coll, v => v.a + v.coll],
+]);
+G('bs', { e: M(400, 1500), sh: SH(20, 200) }, [
+  ['Book equity is {e} with {sh} outstanding. What is book value per share?', v => v.e / v.sh, '$', 'Equity ÷ Shares = {e} ÷ {sh}', v => v.sh / v.e * 100],
+]);
+G('bs', { e: M(900, 2000), gw: M(100, 400), intg: M(50, 300), sh: SH(20, 200) }, [
+  ['Book equity {e}, goodwill {gw}, other intangibles {intg}. What is tangible book value?', v => v.e - v.gw - v.intg, '$m', 'Equity − Goodwill − Intangibles = {e} − {gw} − {intg}', v => v.e - v.gw],
+  ['Book equity {e}, goodwill {gw}, other intangibles {intg}, {sh}. What is tangible book value per share?', v => (v.e - v.gw - v.intg) / v.sh, '$', '({e} − {gw} − {intg}) ÷ {sh}', v => v.e / v.sh],
+]);
+G('bs', { e: M(600, 1800), pref: M(50, 250), sh: SH(20, 200) }, [
+  ['Total equity is {e}, including {pref} of preferred stock, with {sh} of common. What is book value per common share?', v => (v.e - v.pref) / v.sh, '$', '(Equity − Preferred) ÷ Common shares = ({e} − {pref}) ÷ {sh}', v => v.e / v.sh],
+]);
+G('bs', { par: N(1, 5), pr: D(12, 60), sh: SH(5, 50) }, [
+  ['A firm issues {sh} with par value ${par} at {pr} each. How much cash is raised?', v => v.sh * v.pr, '$m', 'Shares × price = {sh} × {pr}', v => v.sh * v.par],
+  ['A firm issues {sh} with par value ${par} at {pr} each. How much goes to Additional Paid-In Capital?', v => v.sh * (v.pr - v.par), '$m', 'Shares × (price − par ${par}) = {sh} × ({pr} − ${par})', v => v.sh * v.pr, v => v.sh * v.par],
+  ['A firm issues {sh} with par value ${par} at {pr} each. How much is recorded in the Common Stock (par) account?', v => v.sh * v.par, '$m', 'Shares × par = {sh} × ${par}', v => v.sh * v.pr],
+]);
+
+// ---------- Income statement & margins ----------
+const IS = { rev: M(1400, 3000), cogs: M(300, 700), sga: M(80, 250), rd: M(20, 120), da: M(20, 100), int: M(10, 60, 5), t: P(20, 30) };
+const gp = v => v.rev - v.cogs, ebitda = v => gp(v) - v.sga - v.rd, ebit = v => ebitda(v) - v.da,
+  ebt = v => ebit(v) - v.int, ni = v => ebt(v) * (1 - v.t);
+const ISQ = 'Revenue {rev}, COGS {cogs} (ex-D&A), SG&A {sga}, R&D {rd}, D&A {da}, interest {int}, tax rate {t}. ';
+G('is', IS, [
+  [ISQ + 'Gross profit?', gp, '$m', 'Revenue − COGS = {rev} − {cogs}', ebitda],
+  [ISQ + 'Total operating expenses below gross profit (including D&A)?', v => v.sga + v.rd + v.da, '$m', 'SG&A + R&D + D&A = {sga} + {rd} + {da}', v => v.sga + v.rd],
+  [ISQ + 'EBITDA?', ebitda, '$m', 'Gross profit − SG&A − R&D = {rev} − {cogs} − {sga} − {rd}', ebit],
+  [ISQ + 'EBIT?', ebit, '$m', 'EBITDA − D&A = {rev} − {cogs} − {sga} − {rd} − {da}', ebitda, ebt],
+  [ISQ + 'Pre-tax income (EBT)?', ebt, '$m', 'EBIT − Interest: {rev} − {cogs} − {sga} − {rd} − {da} − {int}', ebit],
+  [ISQ + 'Tax expense?', v => ebt(v) * v.t, '$m', '(EBIT − {int}) × {t}', v => ebit(v) * v.t],
+  [ISQ + 'Net income?', ni, '$m', '(Revenue − all expenses − interest {int}) × (1 − {t})', ebt, v => ebit(v) * (1 - v.t)],
+  [ISQ + 'Gross margin?', v => gp(v) / v.rev, '%', '({rev} − {cogs}) ÷ {rev}', v => v.cogs / v.rev],
+  [ISQ + 'EBITDA margin?', v => ebitda(v) / v.rev, '%', 'EBITDA ÷ {rev}', v => ebit(v) / v.rev],
+  [ISQ + 'Operating (EBIT) margin?', v => ebit(v) / v.rev, '%', 'EBIT ÷ {rev}', v => ebitda(v) / v.rev],
+  [ISQ + 'Net profit margin?', v => ni(v) / v.rev, '%', 'Net income ÷ {rev}', v => ebt(v) / v.rev],
+  [ISQ + 'NOPAT?', v => ebit(v) * (1 - v.t), '$m', 'EBIT × (1 − {t})', ni, ebit],
+  [ISQ + 'Times interest earned (EBIT ÷ interest)?', v => ebit(v) / v.int, 'x', 'EBIT ÷ {int}', v => ebitda(v) / v.int],
+]);
+G('is', { ni: M(60, 400), t: P(20, 40, 5), int: M(10, 80, 5), da: M(20, 120) }, [
+  ['Net income {ni}, tax rate {t}. What was pre-tax income?', v => v.ni / (1 - v.t), '$m', 'EBT = NI ÷ (1 − t) = {ni} ÷ (1 − {t})', v => v.ni * (1 + v.t)],
+  ['Net income {ni}, tax rate {t}, interest {int}. What is EBIT?', v => v.ni / (1 - v.t) + v.int, '$m', 'EBIT = {ni} ÷ (1 − {t}) + {int}', v => v.ni + v.int],
+  ['Net income {ni}, tax rate {t}, interest {int}, D&A {da}. What is EBITDA?', v => v.ni / (1 - v.t) + v.int + v.da, '$m', 'EBITDA = {ni} ÷ (1 − {t}) + {int} + {da}', v => v.ni + v.int + v.da],
+]);
+G('is', { rev: M(500, 3000, 50), gm: P(30, 70) }, [
+  ['Revenue is {rev} with a gross margin of {gm}. What is COGS?', v => v.rev * (1 - v.gm), '$m', 'COGS = Revenue × (1 − GM) = {rev} × (1 − {gm})', v => v.rev * v.gm],
+]);
+G('is', { gpv: M(200, 900), gm: P(25, 60, 5) }, [
+  ['Gross profit is {gpv} and gross margin is {gm}. What is revenue?', v => v.gpv / v.gm, '$m', 'Revenue = Gross profit ÷ GM = {gpv} ÷ {gm}', v => v.gpv * (1 + v.gm)],
+]);
+G('is', { r0: M(400, 2000), g: P(3, 25) }, [
+  ['Revenue was {r0} last year and grew {g}. What is this year\'s revenue?', v => v.r0 * (1 + v.g), '$m', '{r0} × (1 + {g})', v => v.r0 * v.g],
+]);
+G('is', { r0: M(400, 1000), inc: M(30, 300), r1: F('$m', v => v.r0 + v.inc) }, [
+  ['Revenue moved from {r0} to {r1}. What was the growth rate?', v => v.inc / v.r0, '%', '({r1} − {r0}) ÷ {r0}', v => v.inc / v.r1],
+]);
+G('is', { r0: M(200, 800), r1: M(900, 2000), n: Y(3, 6) }, [
+  ['Revenue rose from {r0} to {r1} over {n}. What is the CAGR?', v => Math.pow(v.r1 / v.r0, 1 / v.n) - 1, '%', '({r1} ÷ {r0})^(1/{n}) − 1', v => (v.r1 / v.r0 - 1) / v.n],
+]);
+G('is', { r: M(500, 1500), m: P(15, 30), g: P(5, 20), m2: P(31, 40) }, [
+  ['Revenue {r} at a {m} EBITDA margin grows {g} and the margin expands to {m2}. What is new EBITDA?', v => v.r * (1 + v.g) * v.m2, '$m', '{r} × (1 + {g}) × {m2}', v => v.r * v.m2],
+  ['Revenue {r} at a {m} EBITDA margin grows {g} and the margin expands to {m2}. How much does EBITDA increase?', v => v.r * (1 + v.g) * v.m2 - v.r * v.m, '$m', '{r} × (1 + {g}) × {m2} − {r} × {m}', v => v.r * v.g * v.m2],
+]);
+G('is', { dr: M(50, 400), dc: M(10, 40, 5), r0: M(1000, 2000), e0: M(150, 300) }, [
+  ['Revenue {r0} and EBIT {e0}. Revenue rises {dr} while costs rise {dc}. What is the incremental margin?', v => (v.dr - v.dc) / v.dr, '%', '(ΔRevenue − ΔCosts) ÷ ΔRevenue = ({dr} − {dc}) ÷ {dr}', v => (v.e0 + v.dr - v.dc) / (v.r0 + v.dr)],
+]);
+G('is', { ebit: M(150, 600), rest: M(10, 90, 5), gain: M(10, 80, 5) }, [
+  ['Reported EBIT {ebit} includes a {rest} one-off restructuring charge and a {gain} one-off gain on sale. What is adjusted EBIT?', v => v.ebit + v.rest - v.gain, '$m', 'Add back the charge, remove the gain: {ebit} + {rest} − {gain}', v => v.ebit - v.rest + v.gain, v => v.ebit + v.rest],
+]);
+G('is', { eb: M(200, 800), sbc: M(10, 80, 5), leg: M(5, 60, 5), da: M(30, 120) }, [
+  ['EBIT {eb}, D&A {da}, stock-based compensation {sbc}, one-off legal cost {leg}. What is Adjusted EBITDA (SBC added back)?', v => v.eb + v.da + v.sbc + v.leg, '$m', 'EBIT + D&A + SBC + one-offs = {eb} + {da} + {sbc} + {leg}', v => v.eb + v.da],
+]);
+G('is', { pre: M(200, 600), tax: M(30, 120) }, [
+  ['Pre-tax income is {pre} and tax expense is {tax}. What is the effective tax rate?', v => v.tax / v.pre, '%', 'Tax ÷ EBT = {tax} ÷ {pre}', v => v.tax / (v.pre - v.tax)],
+]);
+G('is', { ni: M(100, 500), dni: M(10, 60, 5), int: M(10, 50, 5), t: P(20, 30) }, [
+  ['Net income is {ni} at a {t} tax rate. Interest expense rises by {int}. What is new net income?', v => v.ni - v.int * (1 - v.t), '$m', '{ni} − {int} × (1 − {t})', v => v.ni - v.int],
+  ['Net income is {ni} at a {t} tax rate. A {int} cost saving flows to operating profit. What is new net income?', v => v.ni + v.int * (1 - v.t), '$m', '{ni} + {int} × (1 − {t})', v => v.ni + v.int],
+]);
+
+// ---------- Cash flow statement ----------
+const CF = { ni: M(200, 500), da: M(30, 120), sbc: M(5, 50, 5), dar: M(10, 60, 5), dinv: M(10, 60, 5), dap: M(10, 60, 5), capex: M(50, 180), iss: M(50, 200), rep: M(20, 100), div: M(10, 60, 5), bb: M(10, 60, 5), c0: M(100, 300) };
+const cfo = v => v.ni + v.da + v.sbc - v.dar - v.dinv + v.dap, cfi = v => -v.capex, cff = v => v.iss - v.rep - v.div - v.bb;
+const OPS = 'Net income {ni}, D&A {da}, stock comp {sbc}, receivables up {dar}, inventory up {dinv}, payables up {dap}. ';
+const FIN = 'Debt issued {iss}, debt repaid {rep}, dividends {div}, buybacks {bb}. ';
+G('cf', CF, [
+  [OPS + 'Cash flow from operations?', cfo, '$m', 'NI + D&A + SBC − ΔAR − ΔInv + ΔAP = {ni} + {da} + {sbc} − {dar} − {dinv} + {dap}', v => v.ni + v.da + v.sbc + v.dar + v.dinv - v.dap],
+  [OPS + 'What is the total non-cash add-back?', v => v.da + v.sbc, '$m', 'D&A + stock comp = {da} + {sbc}', v => v.da],
+  [OPS + 'What is the net change-in-working-capital effect on cash?', v => v.dap - v.dar - v.dinv, '$m', '+ΔAP − ΔAR − ΔInventory = {dap} − {dar} − {dinv}', v => v.dar + v.dinv - v.dap],
+  [OPS + 'Capex was {capex}. Free cash flow (CFO − capex)?', v => cfo(v) - v.capex, '$m', 'CFO − {capex}', cfo, v => v.ni + v.da - v.capex],
+  [OPS + 'Capex was {capex}. What is cash flow from investing?', cfi, '$m', 'Only capex here: −{capex}', v => v.capex],
+  [FIN + 'Cash flow from financing?', cff, '$m', '{iss} − {rep} − {div} − {bb}', v => v.iss - v.rep, v => v.iss + v.rep - v.div - v.bb],
+  [OPS + 'Capex {capex}. ' + FIN + 'Net change in cash?', v => cfo(v) + cfi(v) + cff(v), '$m', 'CFO − {capex} + ({iss} − {rep} − {div} − {bb})', v => cfo(v) + cfi(v)],
+  ['Opening cash {c0}. ' + OPS + 'Capex {capex}. ' + FIN + 'Closing cash?', v => v.c0 + cfo(v) + cfi(v) + cff(v), '$m', '{c0} + CFO + CFI + CFF', v => cfo(v) + cfi(v) + cff(v)],
+]);
+G('cf', { d: M(10, 100), t: P(20, 40, 5) }, [
+  ['Depreciation rises by {d}; tax rate {t}. By how much does net income fall?', v => v.d * (1 - v.t), '$m', '{d} × (1 − {t})', v => v.d],
+  ['Depreciation rises by {d}; tax rate {t}. By how much does cash increase?', v => v.d * v.t, '$m', 'Tax shield = {d} × {t}', v => v.d, v => v.d * (1 - v.t)],
+  ['Depreciation rises by {d}; tax rate {t}. By how much do total assets fall (net of the cash saved)?', v => v.d * (1 - v.t), '$m', 'PP&E −{d}, cash +{d} × {t}; net = {d} × (1 − {t})', v => v.d],
+  ['A {d} asset write-down is tax deductible at {t}. What is the effect on cash from operations (increase)?', v => v.d * v.t, '$m', '−{d}×(1−{t}) NI + {d} add-back = {d} × {t}', v => v.d],
+]);
+G('cf', { x: M(20, 150), t: P(20, 40, 5) }, [
+  ['{x} of accrued salary expense is recorded but not yet paid; tax {t} (deductible now). Change in net income (a decrease)?', v => v.x * (1 - v.t), '$m', '{x} × (1 − {t})', v => v.x],
+  ['{x} of accrued salary expense is recorded but not yet paid; tax {t} (deductible now). By how much does cash rise?', v => v.x * v.t, '$m', 'NI −{x}×(1−{t}), accrued liability +{x}: net = {x} × {t}', v => v.x * (1 - v.t)],
+]);
+G('cf', { s: M(30, 100), c: M(10, 25, 5), t: P(20, 40, 5) }, [
+  ['Inventory that cost {c} is sold for {s} cash; tax {t}. By how much does net income rise?', v => (v.s - v.c) * (1 - v.t), '$m', '({s} − {c}) × (1 − {t})', v => v.s - v.c],
+  ['Inventory that cost {c} (already paid for) is sold for {s} cash; tax {t} paid now. By how much does cash rise?', v => v.s - (v.s - v.c) * v.t, '$m', '{s} − ({s} − {c}) × {t}', v => (v.s - v.c) * (1 - v.t)],
+]);
+G('cf', { bv: M(100, 300), gain: M(10, 80, 5), t: P(20, 35, 5) }, [
+  ['Equipment with book value {bv} is sold at a gain of {gain}. Cash proceeds (before tax)?', v => v.bv + v.gain, '$m', 'Book value + gain = {bv} + {gain}', v => v.gain],
+  ['Equipment with book value {bv} is sold at a gain of {gain}, tax {t}. Net cash received after tax?', v => v.bv + v.gain * (1 - v.t), '$m', '{bv} + {gain} − {gain} × {t}', v => (v.bv + v.gain) * (1 - v.t)],
+  ['Equipment with book value {bv} is sold for {gain} LESS than book value, tax {t}. Total cash benefit including the tax saving?', v => v.bv - v.gain + v.gain * v.t, '$m', '({bv} − {gain}) + {gain} × {t}', v => v.bv - v.gain],
+]);
+G('cf', { cfo: M(300, 900), capex: M(50, 200), int: M(10, 60, 5), t: P(20, 30), nb: M(10, 100) }, [
+  ['CFO {cfo}, capex {capex}, after-tax interest already inside CFO from {int} interest at {t} tax. What is unlevered free cash flow?', v => v.cfo + v.int * (1 - v.t) - v.capex, '$m', 'CFO + Interest×(1−t) − Capex = {cfo} + {int}×(1−{t}) − {capex}', v => v.cfo - v.capex],
+  ['CFO {cfo}, capex {capex}, net new borrowing {nb}. What is free cash flow to equity?', v => v.cfo - v.capex + v.nb, '$m', 'CFO − Capex + Net borrowing = {cfo} − {capex} + {nb}', v => v.cfo - v.capex],
+]);
+G('cf', { ni: M(100, 400), cfo: M(420, 700) }, [
+  ['Net income {ni}, CFO {cfo}. What is the accruals figure (NI − CFO)?', v => v.ni - v.cfo, '$m', '{ni} − {cfo}', v => v.cfo - v.ni],
+  ['Net income {ni}, CFO {cfo}. What is the cash conversion ratio (CFO ÷ NI)?', v => v.cfo / v.ni, 'x', '{cfo} ÷ {ni}', v => v.ni / v.cfo],
+]);
+G('cf', { eb: M(300, 900), tax: M(30, 90), int: M(10, 60, 5), wc: M(5, 50, 5), cap: M(40, 160) }, [
+  ['EBITDA {eb}, cash taxes {tax}, cash interest {int}, working-capital increase {wc}, capex {cap}. What is levered free cash flow?', v => v.eb - v.tax - v.int - v.wc - v.cap, '$m', '{eb} − {tax} − {int} − {wc} − {cap}', v => v.eb - v.tax - v.cap],
+  ['EBITDA {eb}, cash taxes {tax}, cash interest {int}, working-capital increase {wc}, capex {cap}. What is cash flow from operations?', v => v.eb - v.tax - v.int - v.wc, '$m', '{eb} − {tax} − {int} − {wc}', v => v.eb - v.tax - v.int - v.wc - v.cap],
+  ['EBITDA {eb}, capex {cap}, cash taxes {tax}. What is cash conversion, (EBITDA − capex) ÷ EBITDA?', v => (v.eb - v.cap) / v.eb, '%', '({eb} − {cap}) ÷ {eb}', v => v.cap / v.eb],
+]);
+
+// ---------- Revenue recognition & accruals ----------
+G('rev', { p: M(120, 600, 12), m: N(1, 11) }, [
+  ['A {p} annual subscription is billed upfront. After {m} months, how much revenue has been recognised?', v => v.p * v.m / 12, '$m', '{p} × {m} ÷ 12', v => v.p],
+  ['A {p} annual subscription is billed upfront. After {m} months, what deferred revenue remains?', v => v.p * (12 - v.m) / 12, '$m', '{p} × (12 − {m}) ÷ 12', v => v.p * v.m / 12],
+]);
+G('rev', { d0: M(100, 400), bill: M(500, 1500), d1: M(120, 500) }, [
+  ['Deferred revenue opened at {d0}, billings were {bill} and it closed at {d1}. What revenue was recognised?', v => v.d0 + v.bill - v.d1, '$m', 'Opening DR + Billings − Closing DR = {d0} + {bill} − {d1}', v => v.bill, v => v.bill + v.d1 - v.d0],
+]);
+G('rev', { rv: M(500, 1500), d0: M(100, 300), d1: M(320, 500) }, [
+  ['Revenue was {rv}; deferred revenue rose from {d0} to {d1}. What were billings?', v => v.rv + v.d1 - v.d0, '$m', 'Billings = Revenue + ΔDR = {rv} + ({d1} − {d0})', v => v.rv - (v.d1 - v.d0)],
+]);
+G('rev', { rv: M(500, 1500), a0: M(50, 200), a1: M(60, 250) }, [
+  ['Credit sales were {rv}; receivables went from {a0} to {a1}. How much cash was collected from customers?', v => v.rv + v.a0 - v.a1, '$m', 'Opening AR + Sales − Closing AR = {a0} + {rv} − {a1}', v => v.rv - v.a0 + v.a1],
+]);
+G('rev', { coll: M(500, 1500), a0: M(50, 200), a1: M(210, 350) }, [
+  ['Cash collected was {coll}; receivables rose from {a0} to {a1}. What was revenue (all on credit)?', v => v.coll + v.a1 - v.a0, '$m', 'Collections + ΔAR = {coll} + ({a1} − {a0})', v => v.coll - (v.a1 - v.a0)],
+]);
+G('rev', { tot: M(200, 1000, 50), cost: M(100, 160, 10), inc: M(20, 80, 5) }, [
+  ['A {tot} contract has estimated total cost {cost}. Costs incurred so far are {inc}. Using percentage-of-completion, revenue to date?', v => v.tot * v.inc / v.cost, '$m', '{tot} × {inc} ÷ {cost}', v => v.tot - v.inc],
+  ['A {tot} contract has estimated total cost {cost}. Costs incurred so far are {inc}. Using percentage-of-completion, gross profit to date?', v => (v.tot - v.cost) * v.inc / v.cost, '$m', '({tot} − {cost}) × {inc} ÷ {cost}', v => v.tot - v.cost, v => v.tot * v.inc / v.cost],
+  ['A {tot} contract has estimated total cost {cost}. Costs incurred so far are {inc}. What percentage complete is it (cost-to-cost)?', v => v.inc / v.cost, '%', '{inc} ÷ {cost}', v => v.inc / v.tot],
+]);
+G('rev', { bundle: D(600, 1500, 50), dev: D(500, 900, 50), svc: D(300, 500, 50) }, [
+  ['A phone (standalone {dev}) and service plan (standalone {svc}) sell together for {bundle}. Revenue allocated to the phone?', v => v.bundle * v.dev / (v.dev + v.svc), '$', '{bundle} × {dev} ÷ ({dev} + {svc})', v => v.dev],
+  ['A phone (standalone {dev}) and service plan (standalone {svc}) sell together for {bundle}. Revenue allocated to the service?', v => v.bundle * v.svc / (v.dev + v.svc), '$', '{bundle} × {svc} ÷ ({dev} + {svc})', v => v.svc],
+]);
+G('rev', { s: M(400, 2000, 50), r: P(2, 12) }, [
+  ['Gross sales are {s} and expected returns are {r}. What net revenue should be recorded?', v => v.s * (1 - v.r), '$m', '{s} × (1 − {r})', v => v.s],
+  ['Gross sales are {s} and expected returns are {r}. What refund liability is recorded?', v => v.s * v.r, '$m', '{s} × {r}', v => v.s * (1 - v.r)],
+]);
+G('rev', { s: M(400, 2000, 50), take: P(5, 30) }, [
+  ['A marketplace (agent) processes {s} of gross merchandise value at a {take} take rate. What revenue does it report?', v => v.s * v.take, '$m', 'Agent reports net commission: {s} × {take}', v => v.s],
+]);
+G('rev', { sal: M(10, 90, 1), days: N(1, 4) }, [
+  ['Weekly payroll is {sal} for a 5-day week. The year ends after {days} days of the week. What accrual is needed?', v => v.sal * v.days / 5, '$m', '{sal} × {days} ÷ 5', v => v.sal],
+]);
+G('rev', { pre: M(12, 240, 12), m: N(1, 11) }, [
+  ['{pre} of rent is prepaid for 12 months. After {m} months, what is the prepaid asset balance?', v => v.pre * (12 - v.m) / 12, '$m', '{pre} × (12 − {m}) ÷ 12', v => v.pre * v.m / 12],
+  ['{pre} of insurance is prepaid for 12 months. What expense has been booked after {m} months?', v => v.pre * v.m / 12, '$m', '{pre} × {m} ÷ 12', v => v.pre],
+]);
+G('rev', { loan: M(100, 900, 50), r: P(4, 12), m: N(1, 11) }, [
+  ['A {loan} loan at {r} annual interest pays yearly. {m} months after the last payment, what interest should be accrued?', v => v.loan * v.r * v.m / 12, '$m', '{loan} × {r} × {m}/12', v => v.loan * v.r],
+]);
+G('rev', { ar: M(600, 900), pct: P(1, 8), bal: M(1, 5, 1) }, [
+  ['Receivables are {ar} and {pct} is expected to be uncollectible. What is the required allowance?', v => v.ar * v.pct, '$m', '{ar} × {pct}', v => v.ar * (1 - v.pct)],
+  ['Receivables {ar}, {pct} expected uncollectible, existing allowance credit balance {bal}. What bad debt expense is booked?', v => v.ar * v.pct - v.bal, '$m', 'Required allowance − existing = {ar} × {pct} − {bal}', v => v.ar * v.pct],
+  ['Receivables {ar} with {pct} expected uncollectible. What is net realisable value of receivables?', v => v.ar * (1 - v.pct), '$m', '{ar} × (1 − {pct})', v => v.ar],
+]);
+G('rev', { a0: M(10, 40, 1), exp: M(10, 40, 1), wo: M(2, 9, 1) }, [
+  ['Allowance for doubtful accounts opens at {a0}, bad-debt expense is {exp} and write-offs are {wo}. Closing allowance?', v => v.a0 + v.exp - v.wo, '$m', '{a0} + {exp} − {wo}', v => v.a0 + v.exp + v.wo],
+]);
+G('rev', { rv: M(500, 2000), w: P(1, 6), used: M(1, 4, 1) }, [
+  ['Sales of {rv} carry warranty costs estimated at {w} of sales; {used} of claims were paid. Closing warranty liability (starting at zero)?', v => v.rv * v.w - v.used, '$m', '{rv} × {w} − {used}', v => v.rv * v.w],
+]);
+
+// ---------- Working capital ----------
+const WC = { cash: M(50, 300), ar: M(100, 300), inv: M(100, 300), ap: M(80, 200), acc: M(20, 80), std: M(30, 150) };
+const WCQ = 'Cash {cash}, receivables {ar}, inventory {inv}, payables {ap}, accruals {acc}, short-term debt {std}. ';
+G('wc', WC, [
+  [WCQ + 'Net working capital (all current items)?', v => v.cash + v.ar + v.inv - v.ap - v.acc - v.std, '$m', 'Current assets − current liabilities', v => v.ar + v.inv - v.ap - v.acc],
+  [WCQ + 'Operating (non-cash, non-debt) working capital?', v => v.ar + v.inv - v.ap - v.acc, '$m', '{ar} + {inv} − {ap} − {acc}', v => v.cash + v.ar + v.inv - v.ap - v.acc - v.std],
+  [WCQ + 'Current ratio?', v => (v.cash + v.ar + v.inv) / (v.ap + v.acc + v.std), 'x', '({cash} + {ar} + {inv}) ÷ ({ap} + {acc} + {std})', v => (v.cash + v.ar) / (v.ap + v.acc + v.std)],
+  [WCQ + 'Quick ratio?', v => (v.cash + v.ar) / (v.ap + v.acc + v.std), 'x', '({cash} + {ar}) ÷ ({ap} + {acc} + {std})', v => (v.cash + v.ar + v.inv) / (v.ap + v.acc + v.std)],
+  [WCQ + 'Cash ratio?', v => v.cash / (v.ap + v.acc + v.std), 'x', '{cash} ÷ ({ap} + {acc} + {std})', v => (v.cash + v.ar) / (v.ap + v.acc + v.std)],
+]);
+G('wc', { ar: M(50, 300), rv: M(1000, 3000, 50) }, [
+  ['Receivables {ar}, annual revenue {rv}. DSO (365 days)?', v => v.ar / v.rv * 365, 'd', '{ar} ÷ {rv} × 365', v => v.rv / v.ar],
+  ['Receivables {ar}, annual revenue {rv}. Receivables turnover?', v => v.rv / v.ar, 'x', '{rv} ÷ {ar}', v => v.ar / v.rv * 365],
+]);
+G('wc', { inv: M(50, 300), c: M(600, 2000, 50) }, [
+  ['Inventory {inv}, annual COGS {c}. Days inventory outstanding?', v => v.inv / v.c * 365, 'd', '{inv} ÷ {c} × 365', v => v.c / v.inv],
+  ['Inventory {inv}, annual COGS {c}. Inventory turnover?', v => v.c / v.inv, 'x', '{c} ÷ {inv}', v => v.inv / v.c * 365],
+]);
+G('wc', { ap: M(50, 300), c: M(600, 2000, 50) }, [
+  ['Payables {ap}, annual COGS {c}. Days payables outstanding?', v => v.ap / v.c * 365, 'd', '{ap} ÷ {c} × 365', v => v.c / v.ap],
+  ['Payables {ap}, annual COGS {c}. Payables turnover?', v => v.c / v.ap, 'x', '{c} ÷ {ap}', v => v.ap / v.c * 365],
+]);
+G('wc', { dso: N(30, 75), dio: N(40, 100), dpo: N(20, 60) }, [
+  ['DSO {dso} days, DIO {dio} days, DPO {dpo} days. Cash conversion cycle?', v => v.dso + v.dio - v.dpo, 'd', 'DSO + DIO − DPO = {dso} + {dio} − {dpo}', v => v.dso + v.dio + v.dpo],
+  ['DSO {dso} days, DIO {dio} days, DPO {dpo} days. Operating cycle?', v => v.dso + v.dio, 'd', 'DSO + DIO = {dso} + {dio}', v => v.dso + v.dio - v.dpo],
+]);
+G('wc', { rv: M(730, 3650, 365), d: N(30, 70), cut: N(5, 20) }, [
+  ['Revenue {rv}, DSO {d} days. What is the receivables balance?', v => v.rv * v.d / 365, '$m', '{rv} × {d} ÷ 365', v => v.rv / v.d],
+  ['Revenue {rv}. DSO improves from {d} days by {cut} days. How much cash is released?', v => v.rv * v.cut / 365, '$m', '{rv} × {cut} ÷ 365', v => v.rv * v.d / 365],
+]);
+G('wc', { c: M(730, 3650, 365), d: N(40, 90), up: N(5, 20) }, [
+  ['COGS {c}, DIO {d} days. What is the inventory balance?', v => v.c * v.d / 365, '$m', '{c} × {d} ÷ 365', v => v.c / v.d],
+  ['COGS {c}. DPO rises from {d} days by {up} days. What is the one-time cash benefit?', v => v.c * v.up / 365, '$m', '{c} × {up} ÷ 365', v => v.c * v.d / 365],
+  ['COGS {c}. DIO rises from {d} days by {up} days. How much extra cash is tied up?', v => v.c * v.up / 365, '$m', '{c} × {up} ÷ 365', v => v.c * (v.d + v.up) / 365],
+]);
+G('wc', { r0: M(500, 2000, 50), g: P(5, 25, 5), w: P(8, 25) }, [
+  ['Revenue {r0} grows {g}; net working capital stays at {w} of revenue. What is the cash outflow from working capital?', v => v.r0 * v.g * v.w, '$m', '{r0} × {g} × {w}', v => v.r0 * (1 + v.g) * v.w],
+  ['Revenue {r0} grows {g}; net working capital stays at {w} of revenue. What is next year\'s working capital balance?', v => v.r0 * (1 + v.g) * v.w, '$m', '{r0} × (1 + {g}) × {w}', v => v.r0 * v.w],
+]);
+G('wc', { ca: M(300, 800), cl: M(100, 250), pay: M(20, 90) }, [
+  ['Current assets {ca}, current liabilities {cl}. The firm pays {pay} of payables with cash. New current ratio?', v => (v.ca - v.pay) / (v.cl - v.pay), 'x', '({ca} − {pay}) ÷ ({cl} − {pay})', v => v.ca / v.cl],
+  ['Current assets {ca}, current liabilities {cl}. The firm borrows {pay} short-term. New current ratio?', v => (v.ca + v.pay) / (v.cl + v.pay), 'x', '({ca} + {pay}) ÷ ({cl} + {pay})', v => (v.ca + v.pay) / v.cl],
+]);
+G('wc', { cr: X(1.5, 3, 0.1), cl: M(100, 500), qr: X(0.6, 1.3, 0.1) }, [
+  ['Current ratio {cr}, quick ratio {qr}, current liabilities {cl}. What is inventory (the only non-quick item)?', v => (v.cr - v.qr) * v.cl, '$m', '({cr} − {qr}) × {cl}', v => v.cr * v.cl],
+]);
+G('wc', { d: N(1, 3), disc: N(10, 20, 5), net: N(30, 60, 15) }, [
+  ['Terms are {d}/{disc} net {net}. What is the annualised cost of skipping the discount (simple, 365 days)?', v => (v.d / (100 - v.d)) * 365 / (v.net - v.disc), '%', '{d}/(100−{d}) × 365/({net}−{disc})', v => (v.d / 100) * 365 / v.net],
+]);
+G('wc', { cash: M(50, 400), sti: M(10, 100), burn: M(5, 40, 5) }, [
+  ['Cash {cash}, marketable securities {sti}, monthly net burn {burn}. Months of runway?', v => (v.cash + v.sti) / v.burn, 'n', '({cash} + {sti}) ÷ {burn}', v => v.cash / v.burn],
+]);
+
+// ---------- Inventory & COGS ----------
+const INV = { q1: U(100, 400, 50), c1: D(8, 12), q2: U(100, 400, 50), c2: D(13, 17), q3: U(100, 400, 50), c3: D(18, 22), s: F('u', v => v.q3 + Math.round(v.q2 / 2)) };
+const IQ = 'Bought in order: {q1} at {c1}, {q2} at {c2}, {q3} at {c3}. Sold {s}. ';
+const tot = v => v.q1 * v.c1 + v.q2 * v.c2 + v.q3 * v.c3, units = v => v.q1 + v.q2 + v.q3;
+const fifo = v => { let left = v.s, c = 0; for (const [q, p] of [[v.q1, v.c1], [v.q2, v.c2], [v.q3, v.c3]]) { const t = Math.min(q, left); c += t * p; left -= t; } return c; };
+const lifo = v => { let left = v.s, c = 0; for (const [q, p] of [[v.q3, v.c3], [v.q2, v.c2], [v.q1, v.c1]]) { const t = Math.min(q, left); c += t * p; left -= t; } return c; };
+const wavg = v => v.s * tot(v) / units(v);
+G('inv', INV, [
+  [IQ + 'COGS under FIFO?', fifo, '$', 'Oldest units are expensed first until {s} are used', lifo, wavg],
+  [IQ + 'COGS under LIFO?', lifo, '$', 'Newest units are expensed first until {s} are used', fifo, wavg],
+  [IQ + 'COGS under weighted-average cost?', wavg, '$', 'Total cost ÷ total units × {s}', fifo, lifo],
+  [IQ + 'Ending inventory under FIFO?', v => tot(v) - fifo(v), '$', 'Goods available − FIFO COGS', v => tot(v) - lifo(v)],
+  [IQ + 'Ending inventory under LIFO?', v => tot(v) - lifo(v), '$', 'Goods available − LIFO COGS', v => tot(v) - fifo(v)],
+  [IQ + 'Ending inventory under weighted-average cost?', v => tot(v) - wavg(v), '$', 'Goods available − average-cost COGS', v => tot(v) - fifo(v)],
+  [IQ + 'By how much is FIFO pre-tax profit higher than LIFO profit?', v => lifo(v) - fifo(v), '$', 'LIFO COGS − FIFO COGS', v => tot(v) - lifo(v)],
+  [IQ + 'What is the total cost of goods available for sale?', tot, '$', '{q1}×{c1} + {q2}×{c2} + {q3}×{c3}', fifo],
+]);
+G('inv', { b: M(50, 300), p: M(400, 1200), e: M(60, 320) }, [
+  ['Opening inventory {b}, purchases {p}, ending inventory {e}. COGS?', v => v.b + v.p - v.e, '$m', '{b} + {p} − {e}', v => v.p + v.e - v.b],
+]);
+G('inv', { b: M(50, 300), cg: M(500, 1200), e: M(60, 320) }, [
+  ['Opening inventory {b}, COGS {cg}, ending inventory {e}. What were purchases?', v => v.cg + v.e - v.b, '$m', 'COGS + Ending − Opening = {cg} + {e} − {b}', v => v.cg - v.e + v.b],
+]);
+G('inv', { lifoInv: M(200, 800), res: M(20, 150), res0: M(5, 19, 1), cg: M(900, 2000), t: P(20, 30) }, [
+  ['LIFO inventory is {lifoInv} and the LIFO reserve is {res}. What would FIFO inventory be?', v => v.lifoInv + v.res, '$m', 'LIFO + reserve = {lifoInv} + {res}', v => v.lifoInv - v.res],
+  ['LIFO COGS {cg}; the LIFO reserve grew from {res0} to {res}. What is FIFO COGS?', v => v.cg - (v.res - v.res0), '$m', '{cg} − ({res} − {res0})', v => v.cg + (v.res - v.res0), v => v.cg - v.res],
+  ['A LIFO reserve of {res} and tax rate {t}: how much would equity rise on switching to FIFO?', v => v.res * (1 - v.t), '$m', '{res} × (1 − {t})', v => v.res],
+  ['A LIFO reserve of {res} and tax rate {t}: what tax has been deferred by using LIFO?', v => v.res * v.t, '$m', '{res} × {t}', v => v.res * (1 - v.t)],
+]);
+G('inv', { cost: M(100, 500), d: M(10, 80, 5), nrv: F('$m', v => v.cost - v.d) }, [
+  ['Inventory cost {cost}, net realisable value {nrv}. What write-down is required (lower of cost and NRV)?', v => v.d, '$m', '{cost} − {nrv}', v => v.nrv],
+]);
+G('inv', { price: D(50, 120), comp: D(3, 15), cost: D(60, 90), q: U(100, 900) }, [
+  ['{q} units cost {cost} each. They can be sold at {price} with {comp} selling cost each. What is total NRV?', v => v.q * (v.price - v.comp), '$', '{q} × ({price} − {comp})', v => v.q * v.price],
+]);
+G('inv', { sales: M(400, 1500), gm: P(30, 60), avail: M(600, 1400) }, [
+  ['A fire destroys stock. Goods available were {avail}, sales {sales}, normal gross margin {gm}. Estimated inventory lost?', v => { const x = v.avail - v.sales * (1 - v.gm); return x > 0 ? x : NaN; }, '$m', '{avail} − {sales} × (1 − {gm})', v => v.avail - v.sales * v.gm],
+]);
+G('inv', { fixed: M(100, 500, 50), made: U(1000, 2000, 500), sold: U(500, 900) }, [
+  ['Fixed factory overhead is {fixed}; {made} are produced and {sold} sold. Under absorption costing, what share of the overhead stays in inventory?', v => (v.made - v.sold) / v.made, '%', '({made} − {sold}) ÷ {made}', v => v.sold / v.made],
+]);
+
+// ---------- PP&E, depreciation, intangibles ----------
+const DEP = { cost: M(200, 1000, 10), sal: M(10, 40, 10), life: Y(4, 10) };
+const DQ = 'Asset cost {cost}, salvage {sal}, useful life {life}. ';
+const sl = v => (v.cost - v.sal) / v.life;
+G('ppe', DEP, [
+  [DQ + 'Annual straight-line depreciation?', sl, '$m', '({cost} − {sal}) ÷ {life}', v => v.cost / v.life],
+  [DQ + 'Straight-line book value after 2 years?', v => v.cost - 2 * sl(v), '$m', '{cost} − 2 × ({cost} − {sal}) ÷ {life}', v => v.cost - sl(v)],
+  [DQ + 'Accumulated straight-line depreciation after 3 years?', v => 3 * sl(v), '$m', '3 × ({cost} − {sal}) ÷ {life}', sl],
+  [DQ + 'Year-1 depreciation under double-declining balance?', v => v.cost * 2 / v.life, '$m', '{cost} × 2 ÷ {life}', sl],
+  [DQ + 'Year-2 depreciation under double-declining balance?', v => v.cost * (1 - 2 / v.life) * 2 / v.life, '$m', '({cost} − Year-1 charge) × 2 ÷ {life}', v => v.cost * 2 / v.life],
+  [DQ + 'Book value after year 2 under double-declining balance?', v => v.cost * Math.pow(1 - 2 / v.life, 2), '$m', '{cost} × (1 − 2/{life})²', v => v.cost - 2 * sl(v)],
+  [DQ + 'Year-1 depreciation under sum-of-years-digits?', v => (v.cost - v.sal) * v.life / (v.life * (v.life + 1) / 2), '$m', '({cost} − {sal}) × {life} ÷ sum of digits', sl],
+]);
+G('ppe', { cost: M(200, 900), sal: M(10, 90), cap: N(100, 500, 50), used: N(10, 90, 5) }, [
+  ['Asset cost {cost}, salvage {sal}, capacity {cap}k units; {used}k produced this year. Units-of-production depreciation?', v => (v.cost - v.sal) * v.used / v.cap, '$m', '({cost} − {sal}) × {used} ÷ {cap}', v => v.cost * v.used / v.cap],
+]);
+G('ppe', { g: M(500, 2000, 50), ad: M(100, 450), capex: M(50, 300), dep: M(40, 150), ret: M(10, 40, 5) }, [
+  ['Gross PP&E {g}, accumulated depreciation {ad}. Net PP&E?', v => v.g - v.ad, '$m', '{g} − {ad}', v => v.g + v.ad],
+  ['Net PP&E opens at {g}. Capex {capex}, depreciation {dep}, asset sales at book value {ret}. Closing net PP&E?', v => v.g + v.capex - v.dep - v.ret, '$m', '{g} + {capex} − {dep} − {ret}', v => v.g + v.capex - v.dep],
+  ['Gross PP&E {g}, accumulated depreciation {ad}, annual depreciation {dep}. Average age of assets?', v => v.ad / v.dep, 'y', '{ad} ÷ {dep}', v => v.g / v.dep],
+  ['Gross PP&E {g}, annual depreciation {dep} (no salvage). Implied average useful life?', v => v.g / v.dep, 'y', '{g} ÷ {dep}', v => (v.g - v.ad) / v.dep],
+  ['Capex {capex} and depreciation {dep}. What is the capex-to-depreciation ratio?', v => v.capex / v.dep, 'x', '{capex} ÷ {dep}', v => v.dep / v.capex],
+]);
+G('ppe', { n0: M(300, 900), n1: M(350, 1000), dep: M(50, 150) }, [
+  ['Net PP&E went from {n0} to {n1} with depreciation of {dep} and no disposals. What was capex?', v => { const c = v.n1 - v.n0 + v.dep; return c > 0 ? c : NaN; }, '$m', '{n1} − {n0} + {dep}', v => v.n1 - v.n0],
+]);
+G('ppe', { price: M(200, 900), ship: M(5, 30, 5), inst: M(5, 30, 5), train: M(5, 30, 5) }, [
+  ['Machine price {price}, delivery {ship}, installation {inst}, staff training {train}. What amount is capitalised?', v => v.price + v.ship + v.inst, '$m', '{price} + {ship} + {inst} (training is expensed)', v => v.price + v.ship + v.inst + v.train, v => v.price],
+]);
+G('ppe', { cost: M(300, 900), life: Y(8, 12), used: Y(3, 6), rem: Y(2, 5) }, [
+  ['A {cost} asset (no salvage, useful life {life}) is used for {used}; remaining life is then revised to {rem}. New annual depreciation?', v => v.cost * (1 - v.used / v.life) / v.rem, '$m', 'Book value ÷ revised remaining life', v => v.cost / v.life, v => v.cost / v.rem],
+]);
+G('ppe', { bv: M(300, 900), loss: M(20, 200), rec: F('$m', v => v.bv - v.loss) }, [
+  ['An asset carried at {bv} has a recoverable amount of {rec}. What impairment loss is booked?', v => v.loss, '$m', '{bv} − {rec}', v => v.rec],
+]);
+G('ppe', { bv: M(300, 900), sale: M(100, 290) }, [
+  ['Equipment carried at {bv} is sold for {sale}. What is the loss on sale?', v => v.bv - v.sale, '$m', '{bv} − {sale}', v => v.sale],
+]);
+G('ppe', { price: M(800, 2000, 50), bva: M(600, 1200, 50), bvl: M(200, 500, 50), up: M(20, 150), intg: M(20, 150), t: P(20, 30) }, [
+  ['Buy 100% for {price}. Book assets {bva}, liabilities {bvl}, fair-value step-up on PP&E {up}, new intangibles {intg}. Goodwill (ignore tax)?', v => { const g = v.price - (v.bva - v.bvl + v.up + v.intg); return g > 0 ? g : NaN; }, '$m', '{price} − ({bva} − {bvl} + {up} + {intg})', v => v.price - (v.bva - v.bvl)],
+  ['Buy 100% for {price}. Book assets {bva}, liabilities {bvl}, PP&E step-up {up}, new intangibles {intg}, tax rate {t} creating a deferred tax liability. Goodwill?', v => { const g = v.price - (v.bva - v.bvl + (v.up + v.intg) * (1 - v.t)); return g > 0 ? g : NaN; }, '$m', '{price} − [{bva} − {bvl} + ({up} + {intg}) × (1 − {t})]', v => v.price - (v.bva - v.bvl + v.up + v.intg)],
+]);
+G('ppe', { gw: M(200, 800), cv: M(900, 1500), short: M(20, 150), fv: F('$m', v => v.cv - v.short) }, [
+  ['A unit carried at {cv} (including {gw} goodwill) has a fair value of {fv}. Goodwill impairment?', v => v.short, '$m', '{cv} − {fv}, capped at goodwill', v => v.gw],
+]);
+G('ppe', { pat: M(50, 600, 10), life: Y(5, 15), yrs: Y(2, 4) }, [
+  ['A patent bought for {pat} has a useful life of {life}. Annual amortisation?', v => v.pat / v.life, '$m', '{pat} ÷ {life}', v => v.pat / 20],
+  ['A patent bought for {pat} has a useful life of {life}. Carrying value after {yrs}?', v => v.pat * (1 - v.yrs / v.life), '$m', '{pat} − {yrs} × {pat} ÷ {life}', v => v.pat * v.yrs / v.life],
+]);
+G('ppe', { cap: M(200, 900, 50), r: P(5, 10), m: Y(1, 3) }, [
+  ['{cap} is borrowed at {r} to self-construct an asset over {m}, all spent upfront. How much simple interest is capitalised?', v => v.cap * v.r * v.m, '$m', '{cap} × {r} × {m}', v => v.cap * v.r],
+]);
+G('ppe', { dev: M(20, 200, 5), life: Y(3, 5), t: P(20, 30) }, [
+  ['{dev} of software development is capitalised (amortised over {life}) instead of expensed. By how much is year-1 pre-tax profit higher?', v => v.dev - v.dev / v.life, '$m', '{dev} − {dev} ÷ {life}', v => v.dev],
+]);
+
+// ---------- Debt, bonds & leases ----------
+const pvAnn = (r, n) => (1 - Math.pow(1 + r, -n)) / r;
+const bondPx = (face, c, y, n) => face * c * pvAnn(y, n) + face * Math.pow(1 + y, -n);
+const BOND = { face: D(1000, 1000), c: P(2, 6, 0.5), y: P(7, 11, 0.5), n: Y(3, 10) };
+const BQ = 'A {face} bond pays a {c} annual coupon, matures in {n}, market yield {y}. ';
+G('debt', BOND, [
+  [BQ + 'Price?', v => bondPx(v.face, v.c, v.y, v.n), '$', 'PV of coupons + PV of face at {y}', v => bondPx(v.face, v.y, v.y, v.n), v => v.face / Math.pow(1 + v.y, v.n)],
+  [BQ + 'Annual coupon payment?', v => v.face * v.c, '$', '{face} × {c}', v => v.face * v.y],
+  [BQ + 'Current yield?', v => v.face * v.c / bondPx(v.face, v.c, v.y, v.n), '%', 'Coupon ÷ price', v => v.c, v => v.y],
+  [BQ + 'It is issued at this price. First-year interest expense (effective-interest method)?', v => bondPx(v.face, v.c, v.y, v.n) * v.y, '$', 'Opening carrying value × {y}', v => v.face * v.c, v => v.face * v.y],
+  [BQ + 'It is issued at this price. First-year discount amortisation?', v => bondPx(v.face, v.c, v.y, v.n) * v.y - v.face * v.c, '$', 'Price × {y} − {face} × {c}', v => (v.face - bondPx(v.face, v.c, v.y, v.n)) / v.n],
+  [BQ + 'It is issued at this price. Carrying value after year 1?', v => bondPx(v.face, v.c, v.y, v.n - 1), '$', 'Price × (1 + {y}) − coupon', v => bondPx(v.face, v.c, v.y, v.n)],
+  [BQ + 'What is the discount to face at issue?', v => v.face - bondPx(v.face, v.c, v.y, v.n), '$', '{face} − price', v => bondPx(v.face, v.c, v.y, v.n)],
+]);
+G('debt', { face: D(1000, 1000), c: P(8, 11, 0.5), y: P(3, 7, 0.5), n: Y(3, 10) }, [
+  [BQ + 'Price (premium bond)?', v => bondPx(v.face, v.c, v.y, v.n), '$', 'PV of coupons + PV of face at {y}', v => v.face],
+  [BQ + 'What is the premium over face?', v => bondPx(v.face, v.c, v.y, v.n) - v.face, '$', 'Price − {face}', v => bondPx(v.face, v.c, v.y, v.n)],
+]);
+G('debt', { face: D(1000, 1000), y: P(3, 10, 0.5), n: Y(3, 20) }, [
+  ['A zero-coupon {face} bond matures in {n} at a {y} yield. Price?', v => v.face / Math.pow(1 + v.y, v.n), '$', '{face} ÷ (1 + {y})^{n}', v => v.face * (1 - v.y * v.n)],
+]);
+G('debt', { c: P(3, 9, 0.5), px: D(850, 1150, 10) }, [
+  ['A $1,000 bond with a {c} coupon trades at {px}. Current yield?', v => 1000 * v.c / v.px, '%', '$1,000 × {c} ÷ {px}', v => v.c],
+]);
+G('debt', { c: P(3, 7, 0.5), y: P(8, 10, 0.5), n: Y(3, 8), dy: P(1, 2, 0.5) }, [
+  ['A bond with {n} to maturity and a {c} coupon yields {y}. Yields rise by {dy}. What is the percentage price fall?', v => 1 - bondPx(1000, v.c, v.y + v.dy, v.n) / bondPx(1000, v.c, v.y, v.n), '%', '1 − new price ÷ old price', v => v.dy * v.n, v => v.dy],
+]);
+G('debt', { dur: N(3, 9, 0.1), y: P(4, 9, 0.5), dy: N(25, 150, 25) }, [
+  ['Macaulay duration {dur} years, yield {y}. What is modified duration?', v => v.dur / (1 + v.y), 'n', '{dur} ÷ (1 + {y})', v => v.dur * (1 + v.y)],
+  ['Modified duration is {dur}. Yields rise {dy} basis points. Approximate percentage price fall?', v => v.dur * v.dy / 10000, '%', '{dur} × {dy} bp', v => v.dy / 10000],
+]);
+G('debt', { loan: M(100, 900, 50), r: P(5, 10), n: Y(3, 8) }, [
+  ['A {loan} loan at {r} is repaid in equal annual instalments over {n}. Annual payment?', v => v.loan / pvAnn(v.r, v.n), '$m', '{loan} × r ÷ (1 − (1+r)^−n)', v => v.loan / v.n + v.loan * v.r, v => v.loan / v.n],
+  ['A {loan} amortising loan at {r} over {n} (equal payments). How much principal is repaid in year 1?', v => v.loan / pvAnn(v.r, v.n) - v.loan * v.r, '$m', 'Payment − {loan} × {r}', v => v.loan / v.n],
+  ['A {loan} amortising loan at {r} over {n} (equal payments). Balance after year 1?', v => v.loan * (1 + v.r) - v.loan / pvAnn(v.r, v.n), '$m', '{loan} × (1 + {r}) − payment', v => v.loan - v.loan / v.n],
+]);
+G('debt', { d0: M(300, 900), r: P(5, 10), rp: M(20, 150) }, [
+  ['Debt opens at {d0}, repays {rp} at year-end, rate {r}. Interest on the average balance?', v => (v.d0 - v.rp / 2) * v.r, '$m', '({d0} + ({d0} − {rp})) ÷ 2 × {r}', v => v.d0 * v.r],
+]);
+G('debt', { r: P(5, 12), t: P(20, 35, 5), d: M(100, 900, 50) }, [
+  ['Borrowing {d} at {r} with a {t} tax rate. Annual interest tax shield?', v => v.d * v.r * v.t, '$m', '{d} × {r} × {t}', v => v.d * v.r],
+  ['Borrowing {d} at {r} with a {t} tax rate. After-tax annual interest cost?', v => v.d * v.r * (1 - v.t), '$m', '{d} × {r} × (1 − {t})', v => v.d * v.r],
+  ['Permanent debt of {d} at tax rate {t}. Present value of the tax shield (M&M, discounted at the cost of debt)?', v => v.d * v.t, '$m', '{d} × {t}', v => v.d * v.r * v.t],
+]);
+const LS = { pay: M(10, 100, 5), r: P(4, 9), n: Y(3, 10) };
+const LQ = 'A lease pays {pay} at the end of each year for {n}; discount rate {r}. ';
+G('debt', LS, [
+  [LQ + 'Initial lease liability?', v => v.pay * pvAnn(v.r, v.n), '$m', 'PV of the {n} payments at {r}', v => v.pay * v.n],
+  [LQ + 'Year-1 interest on the liability (finance lease)?', v => v.pay * pvAnn(v.r, v.n) * v.r, '$m', 'Initial liability × {r}', v => v.pay * v.r],
+  [LQ + 'Lease liability after the first payment?', v => v.pay * pvAnn(v.r, v.n - 1), '$m', 'Liability × (1 + {r}) − {pay}', v => v.pay * pvAnn(v.r, v.n) - v.pay],
+  [LQ + 'Year-1 straight-line amortisation of the right-of-use asset?', v => v.pay * pvAnn(v.r, v.n) / v.n, '$m', 'Initial PV ÷ {n}', v => v.pay],
+  [LQ + 'Year-1 total expense under finance-lease accounting (interest + amortisation)?', v => { const L = v.pay * pvAnn(v.r, v.n); return L * v.r + L / v.n; }, '$m', 'PV × {r} + PV ÷ {n}', v => v.pay],
+]);
+G('debt', { eb: M(200, 800), rent: M(20, 100), debt: M(400, 1500), liab: M(100, 500) }, [
+  ['EBITDA {eb} is after {rent} of operating-lease rent. What is EBITDAR?', v => v.eb + v.rent, '$m', '{eb} + {rent}', v => v.eb - v.rent],
+  ['EBITDA {eb}, rent {rent}, debt {debt}, lease liabilities {liab}. Lease-adjusted debt / EBITDAR?', v => (v.debt + v.liab) / (v.eb + v.rent), 'x', '({debt} + {liab}) ÷ ({eb} + {rent})', v => v.debt / v.eb],
+]);
+G('debt', { face: M(100, 500, 50), cv: N(92, 99), call: N(101, 106) }, [
+  ['Bonds with face {face}, carried at {cv}% of face, are called at {call}% of face. Loss on extinguishment?', v => v.face * (v.call - v.cv) / 100, '$m', '{face} × ({call} − {cv}) ÷ 100', v => v.face * (v.call - 100) / 100],
+]);
+G('debt', { face: D(1000, 1000), cp: D(20, 50, 5), px: D(15, 60), bp: D(950, 1300, 10) }, [
+  ['A {face} convertible has a conversion price of {cp}. Conversion ratio?', v => v.face / v.cp, 'n', '{face} ÷ {cp}', v => v.cp],
+  ['A {face} convertible has conversion price {cp}; the share trades at {px}. Conversion value?', v => v.face / v.cp * v.px, '$', '({face} ÷ {cp}) × {px}', v => v.face],
+]);
+
+// ---------- Equity, EPS & dilution ----------
+G('eps', { ni: M(100, 900), pref: M(5, 50, 5), sh: SH(50, 300), px: D(20, 90), div: M(10, 80, 5) }, [
+  ['Net income {ni}, preferred dividends {pref}, {sh} on a weighted-average basis. Basic EPS?', v => (v.ni - v.pref) / v.sh, '$', '({ni} − {pref}) ÷ {sh}', v => v.ni / v.sh],
+  ['Net income {ni}, {sh}, share price {px}. P/E ratio?', v => v.px / (v.ni / v.sh), 'x', '{px} ÷ ({ni} ÷ {sh})', v => v.ni / v.px],
+  ['Net income {ni}, {sh}, share price {px}. Earnings yield?', v => v.ni / v.sh / v.px, '%', '(NI ÷ shares) ÷ {px}', v => v.ni / v.px / 100],
+  ['Dividends {div} on {sh}. Dividend per share?', v => v.div / v.sh, '$', '{div} ÷ {sh}', v => v.sh / v.div],
+  ['Common dividends {div}, {sh}, price {px}. Dividend yield?', v => v.div / v.sh / v.px, '%', '({div} ÷ {sh}) ÷ {px}', v => v.div / v.ni],
+  ['Net income {ni}, common dividends {div}. Dividend payout ratio?', v => v.div / v.ni, '%', '{div} ÷ {ni}', v => 1 - v.div / v.ni],
+  ['Net income {ni}, common dividends {div}. Retention (plowback) ratio?', v => 1 - v.div / v.ni, '%', '1 − {div} ÷ {ni}', v => v.div / v.ni],
+]);
+G('eps', { b0: SH(80, 200, 10), iss: SH(12, 60, 12), m: N(2, 10) }, [
+  ['{b0} outstanding all year; {iss} more are issued with {m} months left. Weighted average shares?', v => v.b0 + v.iss * v.m / 12, 'sh', '{b0} + {iss} × {m}/12', v => v.b0 + v.iss],
+  ['{b0} at the start; {iss} are repurchased with {m} months left in the year. Weighted average shares?', v => v.b0 - v.iss * v.m / 12, 'sh', '{b0} − {iss} × {m}/12', v => v.b0 - v.iss],
+]);
+G('eps', { sh: SH(50, 200, 10), k: N(2, 5), px: D(60, 300, 10) }, [
+  ['A {k}-for-1 split on {sh}. New share count?', v => v.sh * v.k, 'sh', '{sh} × {k}', v => v.sh + v.k],
+  ['A share at {px} splits {k}-for-1. Theoretical new price?', v => v.px / v.k, '$', '{px} ÷ {k}', v => v.px * v.k],
+]);
+G('eps', { sh: SH(100, 500, 20), sd: P(5, 25, 5), px: D(20, 80) }, [
+  ['A {sd} stock dividend on {sh}. New share count?', v => v.sh * (1 + v.sd), 'sh', '{sh} × (1 + {sd})', v => v.sh * v.sd],
+  ['A share at {px} pays a {sd} stock dividend. Theoretical ex-dividend price?', v => v.px / (1 + v.sd), '$', '{px} ÷ (1 + {sd})', v => v.px * (1 - v.sd)],
+]);
+const OPT = { sh: SH(80, 300, 10), op: SH(5, 30), k: D(10, 30), px: D(35, 80) };
+const tsm = v => v.op * (1 - v.k / v.px);
+const OQ = 'Basic count {sh}, {op} of options struck at {k}, share price {px}. ';
+G('eps', OPT, [
+  [OQ + 'Net new shares under the treasury stock method?', tsm, 'sh', '{op} − {op} × {k} ÷ {px}', v => v.op],
+  [OQ + 'Diluted share count?', v => v.sh + tsm(v), 'sh', '{sh} + {op} × (1 − {k}/{px})', v => v.sh + v.op],
+  [OQ + 'How many shares could be repurchased with the exercise proceeds?', v => v.op * v.k / v.px, 'sh', '{op} × {k} ÷ {px}', tsm],
+  [OQ + 'Diluted equity value (market)?', v => (v.sh + tsm(v)) * v.px, '$m', '({sh} + TSM shares) × {px}', v => v.sh * v.px],
+  [OQ + 'Cash raised if all options are exercised?', v => v.op * v.k, '$m', '{op} × {k}', v => v.op * v.px],
+]);
+G('eps', { ni: M(200, 900), sh: SH(80, 300), rsu: SH(5, 25) }, [
+  ['Net income {ni}, {sh} basic, restricted stock units {rsu}. Diluted EPS?', v => v.ni / (v.sh + v.rsu), '$', '{ni} ÷ ({sh} + {rsu})', v => v.ni / v.sh],
+]);
+G('eps', { ni: M(200, 900), sh: SH(80, 300), face: M(100, 500, 50), c: P(2, 6), t: P(20, 30), cv: SH(5, 30) }, [
+  ['{face} of {c} convertible debt converts into {cv}; tax {t}. What after-tax interest is added back for diluted EPS?', v => v.face * v.c * (1 - v.t), '$m', '{face} × {c} × (1 − {t})', v => v.face * v.c],
+  ['Net income {ni}, {sh}, {face} of {c} convertible debt into {cv}, tax {t}. Diluted EPS (if-converted)?', v => { const d = (v.ni + v.face * v.c * (1 - v.t)) / (v.sh + v.cv); return d < v.ni / v.sh ? d : NaN; }, '$', '(NI + interest × (1 − t)) ÷ (shares + {cv})', v => v.ni / (v.sh + v.cv), v => v.ni / v.sh],
+]);
+G('eps', { cash: M(100, 900, 50), px: D(20, 60, 5), sh: SH(100, 400, 20), ni: M(300, 900) }, [
+  ['A firm spends {cash} buying back stock at {px}. How many shares are retired?', v => v.cash / v.px, 'sh', '{cash} ÷ {px}', v => v.cash * v.px / 1000],
+  ['Net income {ni}, {sh}. After spending {cash} on buybacks at {px} (ignore lost interest), new EPS?', v => v.ni / (v.sh - v.cash / v.px), '$', '{ni} ÷ ({sh} − {cash} ÷ {px})', v => v.ni / v.sh],
+]);
+G('eps', { sh: SH(100, 400, 20), px: D(20, 60), n: N(4, 10), sub: D(8, 18) }, [
+  ['Rights issue: 1 new share at {sub} for every {n} held; current price {px}. Theoretical ex-rights price?', v => (v.n * v.px + v.sub) / (v.n + 1), '$', '({n} × {px} + {sub}) ÷ ({n} + 1)', v => (v.px + v.sub) / 2],
+]);
+G('eps', { pre: M(20, 200, 5), inv: M(5, 50, 5) }, [
+  ['A startup raises {inv} at a {pre} pre-money valuation. Post-money valuation?', v => v.pre + v.inv, '$m', '{pre} + {inv}', v => v.pre - v.inv],
+  ['A startup raises {inv} at a {pre} pre-money valuation. Investor ownership?', v => v.inv / (v.pre + v.inv), '%', '{inv} ÷ ({pre} + {inv})', v => v.inv / v.pre],
+]);
+G('eps', { own: P(20, 70), inv: M(5, 50, 5), pre: M(30, 200, 5) }, [
+  ['A founder owns {own}. The company raises {inv} at {pre} pre-money. Founder ownership afterwards?', v => v.own * v.pre / (v.pre + v.inv), '%', '{own} × {pre} ÷ ({pre} + {inv})', v => v.own - v.inv / v.pre],
+]);
+G('eps', { sbc: M(10, 100, 5), yrs: Y(3, 5), t: P(20, 30) }, [
+  ['A stock grant worth {sbc} vests evenly over {yrs}. Annual stock-based compensation expense?', v => v.sbc / v.yrs, '$m', '{sbc} ÷ {yrs}', v => v.sbc],
+]);
+G('eps', { cs: M(10, 50), apic: M(200, 800), re: M(300, 900), ts: M(20, 150), oci: M(5, 60, 5) }, [
+  ['Common stock {cs}, APIC {apic}, retained earnings {re}, treasury stock {ts}, accumulated OCI gain {oci}. Total equity?', v => v.cs + v.apic + v.re - v.ts + v.oci, '$m', '{cs} + {apic} + {re} − {ts} + {oci}', v => v.cs + v.apic + v.re + v.ts + v.oci],
+]);
+G('eps', { ni: M(100, 500), fx: M(5, 40, 5), afs: M(5, 40, 5) }, [
+  ['Net income {ni}, FX translation loss {fx}, unrealised gain on debt securities (OCI) {afs}. Comprehensive income?', v => v.ni - v.fx + v.afs, '$m', '{ni} − {fx} + {afs}', v => v.ni],
+]);
+
+// ---------- Taxes ----------
+G('tax', { book: M(10, 80, 5), taxd: M(90, 200, 5), t: P(20, 35, 5) }, [
+  ['Book depreciation {book}, tax depreciation {taxd}, tax rate {t}. What deferred tax liability arises?', v => (v.taxd - v.book) * v.t, '$m', '({taxd} − {book}) × {t}', v => v.taxd * v.t],
+]);
+G('tax', { acc: M(20, 150, 5), t: P(20, 35, 5) }, [
+  ['A {acc} warranty accrual is deductible only when paid; tax rate {t}. Deferred tax asset?', v => v.acc * v.t, '$m', '{acc} × {t}', v => v.acc * (1 - v.t)],
+]);
+G('tax', { pre: M(200, 900), add: M(10, 80, 5), sub: M(10, 80, 5), t: P(20, 30) }, [
+  ['Book pre-tax income {pre}; non-deductible fines {add}; tax-exempt interest {sub}. Taxable income?', v => v.pre + v.add - v.sub, '$m', '{pre} + {add} − {sub}', v => v.pre - v.add + v.sub],
+  ['Book pre-tax income {pre}, non-deductible fines {add}, tax-exempt interest {sub}, statutory rate {t}. Effective tax rate (no temporary differences)?', v => (v.pre + v.add - v.sub) * v.t / v.pre, '%', '({pre} + {add} − {sub}) × {t} ÷ {pre}', v => v.t],
+]);
+G('tax', { cur: M(50, 200), dtl0: M(10, 60, 5), dtl1: M(65, 120, 5) }, [
+  ['Current tax {cur}; deferred tax liability rose from {dtl0} to {dtl1}. Total tax expense?', v => v.cur + v.dtl1 - v.dtl0, '$m', '{cur} + ({dtl1} − {dtl0})', v => v.cur - (v.dtl1 - v.dtl0)],
+]);
+G('tax', { exp: M(150, 400), dta0: M(10, 50, 5), dta1: M(60, 100, 5) }, [
+  ['Tax expense {exp}; deferred tax asset rose from {dta0} to {dta1} (no other items). Current tax payable for the year?', v => v.exp + v.dta1 - v.dta0, '$m', '{exp} + ({dta1} − {dta0})', v => v.exp - (v.dta1 - v.dta0)],
+]);
+G('tax', { nol: M(50, 500, 10), t: P(20, 30), inc: M(100, 600, 10), lim: P(80, 80) }, [
+  ['A {nol} net operating loss carryforward at {t} tax. Deferred tax asset?', v => v.nol * v.t, '$m', '{nol} × {t}', v => v.nol],
+  ['NOL {nol}, taxable income {inc}, usage capped at {lim} of income, tax {t}. Tax payable this year?', v => (v.inc - Math.min(v.nol, v.lim * v.inc)) * v.t, '$m', '({inc} − min({nol}, {lim}×{inc})) × {t}', v => v.inc * v.t],
+]);
+G('tax', { dta: M(100, 400), pct: P(10, 60, 5) }, [
+  ['A deferred tax asset of {dta} is judged {pct} unlikely to be realised. Net DTA after valuation allowance?', v => v.dta * (1 - v.pct), '$m', '{dta} × (1 − {pct})', v => v.dta * v.pct],
+]);
+G('tax', { dtl: M(100, 600, 10), t0: P(30, 35), t1: P(19, 25) }, [
+  ['A DTL of {dtl} was measured at {t0}; the rate drops to {t1}. New DTL?', v => v.dtl / v.t0 * v.t1, '$m', '{dtl} ÷ {t0} × {t1}', v => v.dtl * (1 - (v.t0 - v.t1))],
+]);
+G('tax', { r: P(5, 10), t: P(15, 37) }, [
+  ['A taxable bond yields {r}; tax rate {t}. After-tax yield?', v => v.r * (1 - v.t), '%', '{r} × (1 − {t})', v => v.r * v.t],
+]);
+G('tax', { m: P(2, 6), t: P(20, 40, 5) }, [
+  ['A tax-free municipal bond yields {m}; tax rate {t}. Tax-equivalent yield?', v => v.m / (1 - v.t), '%', '{m} ÷ (1 − {t})', v => v.m * (1 + v.t)],
+]);
+G('tax', { dom: M(100, 500), fo: M(100, 500), td: P(21, 30), tf: P(10, 18) }, [
+  ['Pre-tax income: {dom} taxed at {td}, {fo} taxed at {tf}. Blended tax rate?', v => (v.dom * v.td + v.fo * v.tf) / (v.dom + v.fo), '%', 'Total tax ÷ total income', v => (v.td + v.tf) / 2],
+]);
+
+// ---------- Ratios: returns, leverage, efficiency, DuPont ----------
+const R = { rv: M(1500, 4000, 50), ebit: M(200, 500), ni: M(100, 190), a: M(1500, 3000, 50), e: M(600, 1200), debt: M(300, 900), cash: M(50, 250), da: M(30, 120), int: M(15, 60, 5), t: P(20, 30) };
+const RQ = 'Revenue {rv}, EBIT {ebit}, net income {ni}, assets {a}, equity {e}, debt {debt}, cash {cash}. ';
+G('rat', R, [
+  [RQ + 'Return on equity (ending balance)?', v => v.ni / v.e, '%', '{ni} ÷ {e}', v => v.ni / v.a],
+  [RQ + 'Return on assets?', v => v.ni / v.a, '%', '{ni} ÷ {a}', v => v.ni / v.e],
+  [RQ + 'Asset turnover?', v => v.rv / v.a, 'x', '{rv} ÷ {a}', v => v.a / v.rv],
+  [RQ + 'Equity multiplier?', v => v.a / v.e, 'x', '{a} ÷ {e}', v => v.e / v.a],
+  [RQ + 'Debt-to-equity?', v => v.debt / v.e, 'x', '{debt} ÷ {e}', v => v.debt / v.a],
+  [RQ + 'Net debt?', v => v.debt - v.cash, '$m', '{debt} − {cash}', v => v.debt + v.cash],
+  [RQ + 'Net debt-to-equity?', v => (v.debt - v.cash) / v.e, 'x', '({debt} − {cash}) ÷ {e}', v => v.debt / v.e],
+  [RQ + 'Debt-to-capital (book)?', v => v.debt / (v.debt + v.e), '%', '{debt} ÷ ({debt} + {e})', v => v.debt / v.e],
+  [RQ + 'Debt-to-assets?', v => v.debt / v.a, '%', '{debt} ÷ {a}', v => v.debt / v.e],
+  [RQ + 'Return on capital employed, using debt + equity as capital?', v => v.ebit / (v.debt + v.e), '%', '{ebit} ÷ ({debt} + {e})', v => v.ni / (v.debt + v.e)],
+]);
+G('rat', R, [
+  [RQ + 'Tax rate {t}. ROIC, with invested capital = debt + equity − cash?', v => v.ebit * (1 - v.t) / (v.debt + v.e - v.cash), '%', '{ebit} × (1 − {t}) ÷ ({debt} + {e} − {cash})', v => v.ebit / (v.debt + v.e - v.cash), v => v.ni / (v.debt + v.e)],
+  [RQ + 'D&A {da}. Net debt / EBITDA?', v => (v.debt - v.cash) / (v.ebit + v.da), 'x', '({debt} − {cash}) ÷ ({ebit} + {da})', v => v.debt / v.ebit],
+  [RQ + 'D&A {da}. Total debt / EBITDA?', v => v.debt / (v.ebit + v.da), 'x', '{debt} ÷ ({ebit} + {da})', v => v.debt / v.ebit],
+  [RQ + 'Interest {int}. Interest coverage (EBIT)?', v => v.ebit / v.int, 'x', '{ebit} ÷ {int}', v => v.ni / v.int],
+  [RQ + 'D&A {da}, interest {int}. EBITDA interest coverage?', v => (v.ebit + v.da) / v.int, 'x', '({ebit} + {da}) ÷ {int}', v => v.ebit / v.int],
+]);
+const DU = { m: P(4, 20), to: X(0.5, 2.5, 0.1), lev: X(1.4, 3.5, 0.1) };
+G('rat', DU, [
+  ['Net margin {m}, asset turnover {to}, equity multiplier {lev}. ROE (DuPont)?', v => v.m * v.to * v.lev, '%', '{m} × {to} × {lev}', v => v.m * v.to],
+  ['Net margin {m}, asset turnover {to}. Return on assets?', v => v.m * v.to, '%', '{m} × {to}', v => v.m / v.to],
+]);
+G('rat', { roe: P(10, 30), m: P(4, 15), to: X(0.8, 2.5, 0.1) }, [
+  ['ROE {roe}, net margin {m}, asset turnover {to}. What equity multiplier is implied?', v => v.roe / (v.m * v.to), 'x', '{roe} ÷ ({m} × {to})', v => v.roe / v.m],
+]);
+G('rat', { roa: P(3, 12), de: X(0.2, 2, 0.1) }, [
+  ['ROA {roa} and debt-to-equity {de} (all liabilities are debt). ROE?', v => v.roa * (1 + v.de), '%', '{roa} × (1 + {de})', v => v.roa * v.de],
+]);
+G('rat', { tb: P(70, 80), ib: P(75, 95), om: P(10, 25), to: X(0.8, 2, 0.1), lev: X(1.5, 3, 0.1) }, [
+  ['Tax burden {tb}, interest burden {ib}, EBIT margin {om}, asset turnover {to}, equity multiplier {lev}. ROE (5-step DuPont)?', v => v.tb * v.ib * v.om * v.to * v.lev, '%', '{tb} × {ib} × {om} × {to} × {lev}', v => v.om * v.to * v.lev],
+]);
+G('rat', { e0: M(500, 900), e1: M(950, 1400), ni: M(90, 250), a0: M(1200, 1800), a1: M(1850, 2500) }, [
+  ['Net income {ni}; equity went from {e0} to {e1}. Return on average equity?', v => v.ni / ((v.e0 + v.e1) / 2), '%', '{ni} ÷ average of {e0} and {e1}', v => v.ni / v.e1],
+  ['Net income {ni}; total assets went from {a0} to {a1}. Return on average assets?', v => v.ni / ((v.a0 + v.a1) / 2), '%', '{ni} ÷ average of {a0} and {a1}', v => v.ni / v.a1],
+]);
+G('rat', { roe: P(10, 30), pay: P(10, 60, 5) }, [
+  ['ROE {roe}, dividend payout {pay}. Sustainable growth rate?', v => v.roe * (1 - v.pay), '%', 'ROE × (1 − payout) = {roe} × (1 − {pay})', v => v.roe * v.pay],
+]);
+G('rat', { nopat: M(100, 500), ic: M(800, 2500, 50), w: P(7, 11) }, [
+  ['NOPAT {nopat}, invested capital {ic}, WACC {w}. Economic value added?', v => v.nopat - v.ic * v.w, '$m', '{nopat} − {ic} × {w}', v => v.ic * v.w],
+  ['NOPAT {nopat}, invested capital {ic}, WACC {w}. ROIC − WACC spread?', v => v.nopat / v.ic - v.w, '%', '{nopat} ÷ {ic} − {w}', v => v.nopat / v.ic],
+]);
+G('rat', { rv: M(1000, 3000, 50), ppe: M(200, 800), wc: M(100, 500) }, [
+  ['Revenue {rv}, net PP&E {ppe}. Fixed-asset turnover?', v => v.rv / v.ppe, 'x', '{rv} ÷ {ppe}', v => v.ppe / v.rv],
+  ['Revenue {rv}, working capital {wc}. Working-capital turnover?', v => v.rv / v.wc, 'x', '{rv} ÷ {wc}', v => v.wc / v.rv],
+]);
+G('rat', { eb: M(200, 800), int: M(20, 80, 5), prin: M(20, 120, 5), tax: M(20, 80, 5), cap: M(30, 120) }, [
+  ['EBITDA {eb}, interest {int}, scheduled principal {prin}. Debt service coverage ratio?', v => v.eb / (v.int + v.prin), 'x', '{eb} ÷ ({int} + {prin})', v => v.eb / v.int],
+  ['EBITDA {eb}, capex {cap}, cash taxes {tax}, interest {int}, principal {prin}. Fixed charge coverage?', v => (v.eb - v.cap - v.tax) / (v.int + v.prin), 'x', '({eb} − {cap} − {tax}) ÷ ({int} + {prin})', v => v.eb / (v.int + v.prin)],
+]);
+
+// ---------- Cost & managerial accounting ----------
+const CVP = { p: D(60, 100, 5), vc: D(10, 30), fc: D(20000, 50000, 1000), q: U(2000, 5000) };
+const CQ = 'Price {p}, variable cost {vc} per unit, fixed costs {fc}. ';
+const cm = v => v.p - v.vc;
+G('cost', CVP, [
+  [CQ + 'Contribution margin per unit?', cm, '$', '{p} − {vc}', v => v.p],
+  [CQ + 'Contribution margin ratio?', v => cm(v) / v.p, '%', '({p} − {vc}) ÷ {p}', v => v.vc / v.p],
+  [CQ + 'Break-even volume?', v => v.fc / cm(v), 'u', '{fc} ÷ ({p} − {vc})', v => v.fc / v.p],
+  [CQ + 'Break-even revenue?', v => v.fc / (cm(v) / v.p), '$', '{fc} ÷ CM ratio', v => v.fc],
+  [CQ + 'Operating profit at {q}?', v => cm(v) * v.q - v.fc, '$', '{q} × ({p} − {vc}) − {fc}', v => cm(v) * v.q],
+  [CQ + 'At {q}, what is the degree of operating leverage?', v => { const e = cm(v) * v.q - v.fc; return e > 0 ? cm(v) * v.q / e : NaN; }, 'x', 'Total contribution ÷ operating profit', v => v.p * v.q / (cm(v) * v.q - v.fc)],
+  [CQ + 'At {q}, what is the margin of safety (% of sales)?', v => { const m = 1 - v.fc / cm(v) / v.q; return m > 0 ? m : NaN; }, '%', '(Sales − break-even) ÷ Sales', v => v.fc / cm(v) / v.q],
+]);
+G('cost', { p: D(40, 100, 5), vc: D(10, 35), fc: D(20000, 90000, 1000), tp: D(20000, 60000, 5000), t: P(20, 30) }, [
+  [CQ + 'Units needed to earn {tp} operating profit?', v => (v.fc + v.tp) / cm(v), 'u', '({fc} + {tp}) ÷ ({p} − {vc})', v => v.fc / cm(v)],
+  [CQ + 'Tax {t}. Units needed to earn {tp} after tax?', v => (v.fc + v.tp / (1 - v.t)) / cm(v), 'u', '({fc} + {tp} ÷ (1 − {t})) ÷ CM', v => (v.fc + v.tp) / cm(v)],
+]);
+G('cost', { dol: X(1.5, 4, 0.1), ds: P(4, 20), dfl: X(1.2, 2.5, 0.1) }, [
+  ['Degree of operating leverage {dol}. Sales rise {ds}. Expected % rise in EBIT?', v => v.dol * v.ds, '%', '{dol} × {ds}', v => v.ds],
+  ['DOL {dol} and degree of financial leverage {dfl}. Degree of total leverage?', v => v.dol * v.dfl, 'x', '{dol} × {dfl}', v => v.dol + v.dfl],
+  ['DOL {dol}, DFL {dfl}, sales rise {ds}. Expected % rise in EPS?', v => v.dol * v.dfl * v.ds, '%', '{dol} × {dfl} × {ds}', v => v.dol * v.ds],
+]);
+G('cost', { ebit: M(100, 500), int: M(10, 80, 5) }, [
+  ['EBIT {ebit}, interest {int}. Degree of financial leverage?', v => v.ebit / (v.ebit - v.int), 'x', '{ebit} ÷ ({ebit} − {int})', v => v.ebit / v.int],
+]);
+G('cost', { dm: D(5, 30), dl: D(5, 25), voh: D(2, 12), foh: D(50000, 200000, 10000), q: U(5000, 20000, 1000) }, [
+  ['Per unit: materials {dm}, labour {dl}, variable overhead {voh}. Fixed overhead {foh}, output {q}. Unit cost under absorption costing?', v => v.dm + v.dl + v.voh + v.foh / v.q, '$', '{dm} + {dl} + {voh} + {foh} ÷ {q}', v => v.dm + v.dl + v.voh],
+  ['Per unit: materials {dm}, labour {dl}, variable overhead {voh}. Fixed overhead {foh}, output {q}. Unit cost under variable costing?', v => v.dm + v.dl + v.voh, '$', '{dm} + {dl} + {voh}', v => v.dm + v.dl + v.voh + v.foh / v.q],
+  ['Per unit: materials {dm}, labour {dl}, variable overhead {voh}. What is the prime cost per unit?', v => v.dm + v.dl, '$', '{dm} + {dl}', v => v.dm + v.dl + v.voh],
+  ['Per unit: materials {dm}, labour {dl}, variable overhead {voh}. What is the variable conversion cost per unit?', v => v.dl + v.voh, '$', '{dl} + {voh}', v => v.dm + v.dl],
+]);
+G('cost', { oh: D(100000, 500000, 20000), h: N(10000, 40000, 2000), act: N(9000, 42000, 500), aoh: D(100000, 500000, 5000) }, [
+  ['Budgeted overhead {oh}, budgeted machine hours {h}. Predetermined overhead rate per hour?', v => v.oh / v.h, '$', '{oh} ÷ {h}', v => v.h / v.oh],
+  ['Overhead rate is set from {oh} ÷ {h} hours. Actual hours {act}. Overhead applied?', v => v.oh / v.h * v.act, '$', '({oh} ÷ {h}) × {act}', v => v.oh],
+]);
+G('cost', { sq: N(1000, 5000, 100), aq: N(900, 5500, 50), sp: D(5, 20), ap: D(21, 28) }, [
+  ['Materials: standard price {sp}, actual price {ap}, actual quantity {aq}. Unfavourable price variance?', v => (v.ap - v.sp) * v.aq, '$', '({ap} − {sp}) × {aq}', v => (v.ap - v.sp) * v.sq],
+  ['Standard quantity {sq}, actual quantity {aq}, standard price {sp}. Size of the quantity variance?', v => Math.abs(v.aq - v.sq) * v.sp || NaN, '$', '|{aq} − {sq}| × {sp}', v => Math.abs(v.aq - v.sq) * v.ap],
+]);
+G('cost', { sr: D(15, 30), ar: D(31, 40), sh: N(500, 2000, 50), ah: N(2050, 3000, 50) }, [
+  ['Labour: standard {sr}/hr, actual {ar}/hr, actual hours {ah}. Unfavourable rate variance?', v => (v.ar - v.sr) * v.ah, '$', '({ar} − {sr}) × {ah}', v => (v.ar - v.sr) * v.sh],
+  ['Standard hours {sh}, actual hours {ah}, standard rate {sr}. Unfavourable efficiency variance?', v => (v.ah - v.sh) * v.sr, '$', '({ah} − {sh}) × {sr}', v => (v.ah - v.sh) * v.ar],
+]);
+G('cost', { x1: N(1000, 3000, 100), x2: N(4000, 6000, 100), vc: D(3, 15), fc: D(10000, 40000, 1000), y1: F('$', v => v.fc + v.vc * v.x1), y2: F('$', v => v.fc + v.vc * v.x2) }, [
+  ['High-low method: cost {y2} at {x2} units and {y1} at {x1} units. Variable cost per unit?', v => v.vc, '$', '({y2} − {y1}) ÷ ({x2} − {x1})', v => v.y2 / v.x2],
+  ['High-low method: cost {y2} at {x2} units and {y1} at {x1} units. Fixed cost?', v => v.fc, '$', 'High cost − variable cost per unit × high volume', v => v.y1],
+]);
+G('cost', { price: D(20, 45), vc: D(8, 19), q: N(1000, 5000, 500), fc: D(3, 9) }, [
+  ['Special order of {q} units at {price}; variable cost {vc}, allocated fixed cost {fc}, spare capacity exists. Incremental profit?', v => (v.price - v.vc) * v.q, '$', '({price} − {vc}) × {q} (fixed cost is irrelevant)', v => Math.abs(v.price - v.vc - v.fc) * v.q],
+]);
+G('cost', { inv: M(400, 2000, 50), roi: P(8, 18), inc: M(100, 400) }, [
+  ['Division income {inc}, investment {inv}, required return {roi}. Residual income?', v => v.inc - v.inv * v.roi, '$m', '{inc} − {inv} × {roi}', v => v.inc],
+]);
+G('cost', { d: N(5000, 50000, 1000), s: D(20, 200, 10), h: D(1, 10) }, [
+  ['Annual demand {d}, cost per order {s}, holding cost {h} per unit. Economic order quantity?', v => Math.sqrt(2 * v.d * v.s / v.h), 'u', '√(2 × {d} × {s} ÷ {h})', v => Math.sqrt(v.d * v.s / v.h)],
+]);
+
+// ---------- Time value of money ----------
+const fv = (p, r, n) => p * Math.pow(1 + r, n);
+const T = { p: D(1000, 20000, 500), r: P(3, 12), n: Y(3, 15) };
+G('tvm', T, [
+  ['{p} is invested at {r} compounded annually. Value after {n}?', v => fv(v.p, v.r, v.n), '$', '{p} × (1 + {r})^{n}', v => v.p * (1 + v.r * v.n)],
+  ['What is the present value of {p} received in {n}, discounted at {r}?', v => v.p / Math.pow(1 + v.r, v.n), '$', '{p} ÷ (1 + {r})^{n}', v => v.p / (1 + v.r * v.n)],
+  ['{p} earns {r} simple interest for {n}. Final value?', v => v.p * (1 + v.r * v.n), '$', '{p} × (1 + {r} × {n})', v => fv(v.p, v.r, v.n)],
+  ['{p} is invested at {r}. How much more do you get after {n} with annual compounding than with simple interest?', v => fv(v.p, v.r, v.n) - v.p * (1 + v.r * v.n), '$', 'Compound value − simple value', v => v.p * v.r * v.n],
+  ['{p} at {r} compounded quarterly for {n}. Future value?', v => fv(v.p, v.r / 4, v.n * 4), '$', '{p} × (1 + {r}/4)^(4×{n})', v => fv(v.p, v.r, v.n)],
+  ['{p} at {r} compounded monthly for {n}. Future value?', v => fv(v.p, v.r / 12, v.n * 12), '$', '{p} × (1 + {r}/12)^(12×{n})', v => fv(v.p, v.r, v.n)],
+  ['{p} at {r} continuously compounded for {n}. Future value?', v => v.p * Math.exp(v.r * v.n), '$', '{p} × e^({r}×{n})', v => fv(v.p, v.r, v.n)],
+]);
+G('tvm', { c: D(500, 5000, 100), r: P(4, 11), n: Y(4, 15), g: P(1, 3, 0.5) }, [
+  ['Annuity of {c} at the end of each year for {n} at {r}. Present value?', v => v.c * pvAnn(v.r, v.n), '$', '{c} × (1 − (1+{r})^−{n}) ÷ {r}', v => v.c * v.n],
+  ['{c} is paid at the START of each year for {n} at {r}. Present value?', v => v.c * pvAnn(v.r, v.n) * (1 + v.r), '$', 'Ordinary annuity PV × (1 + {r})', v => v.c * pvAnn(v.r, v.n)],
+  ['You save {c} at the end of each year for {n} at {r}. Future value?', v => v.c * (Math.pow(1 + v.r, v.n) - 1) / v.r, '$', '{c} × ((1+{r})^{n} − 1) ÷ {r}', v => v.c * v.n],
+  ['You save {c} at the start of each year for {n} at {r}. Future value?', v => v.c * (Math.pow(1 + v.r, v.n) - 1) / v.r * (1 + v.r), '$', 'Ordinary annuity FV × (1 + {r})', v => v.c * (Math.pow(1 + v.r, v.n) - 1) / v.r],
+  ['A perpetuity pays {c} a year, first payment in one year; rate {r}. Present value?', v => v.c / v.r, '$', '{c} ÷ {r}', v => v.c * v.n],
+  ['A perpetuity pays {c} next year, growing {g} forever; rate {r}. Present value?', v => v.c / (v.r - v.g), '$', '{c} ÷ ({r} − {g})', v => v.c / v.r],
+  ['A perpetuity of {c} a year starts in year {n}. At {r}, what is it worth today?', v => v.c / v.r / Math.pow(1 + v.r, v.n - 1), '$', '({c} ÷ {r}) ÷ (1+{r})^({n}−1)', v => v.c / v.r, v => v.c / v.r / Math.pow(1 + v.r, v.n)],
+  ['A growing annuity: {c} next year, growing {g}, for {n}, discounted at {r}. Present value?', v => v.c / (v.r - v.g) * (1 - Math.pow((1 + v.g) / (1 + v.r), v.n)), '$', '{c}/({r}−{g}) × [1 − ((1+{g})/(1+{r}))^{n}]', v => v.c * pvAnn(v.r, v.n)],
+]);
+G('tvm', { goal: D(10000, 200000, 5000), r: P(3, 10), n: Y(4, 20) }, [
+  ['How much must you save at the end of each year to reach {goal} in {n} at {r}?', v => v.goal * v.r / (Math.pow(1 + v.r, v.n) - 1), '$', '{goal} × {r} ÷ ((1+{r})^{n} − 1)', v => v.goal / v.n],
+  ['What level annual payment can {goal} fund for {n} at {r} (end-of-year)?', v => v.goal / pvAnn(v.r, v.n), '$', '{goal} ÷ annuity factor', v => v.goal / v.n],
+]);
+G('tvm', { apr: P(4, 24), m: N(2, 12, 2) }, [
+  ['A {apr} APR compounds {m} times a year. Effective annual rate?', v => Math.pow(1 + v.apr / v.m, v.m) - 1, '%', '(1 + {apr}/{m})^{m} − 1', v => v.apr],
+]);
+G('tvm', { ear: P(5, 20) }, [
+  ['An effective annual rate of {ear}. What is the equivalent monthly-compounded APR?', v => 12 * (Math.pow(1 + v.ear, 1 / 12) - 1), '%', '12 × ((1 + {ear})^(1/12) − 1)', v => v.ear],
+]);
+G('tvm', { p: D(1000, 5000, 100), f: D(6000, 20000, 500), n: Y(4, 15), r: P(4, 12) }, [
+  ['{p} grows to {f} in {n}. Annual rate of return?', v => Math.pow(v.f / v.p, 1 / v.n) - 1, '%', '({f} ÷ {p})^(1/{n}) − 1', v => (v.f / v.p - 1) / v.n],
+  ['How long for {p} to grow to {f} at {r} a year?', v => Math.log(v.f / v.p) / Math.log(1 + v.r), 'y', 'ln({f}/{p}) ÷ ln(1+{r})', v => (v.f / v.p - 1) / v.r],
+]);
+G('tvm', { r: P(3, 14) }, [
+  ['Using the Rule of 72, roughly how many years to double money at {r}?', v => 72 / (v.r * 100), 'y', '72 ÷ {r} (in percent points)', v => 100 / (v.r * 100)],
+]);
+G('tvm', { nom: P(6, 14), inf: P(2, 5, 0.5) }, [
+  ['Nominal return {nom}, inflation {inf}. Exact real return (Fisher)?', v => (1 + v.nom) / (1 + v.inf) - 1, '%', '(1+{nom}) ÷ (1+{inf}) − 1', v => v.nom - v.inf],
+  ['Real return {nom}, inflation {inf}. Exact nominal return?', v => (1 + v.nom) * (1 + v.inf) - 1, '%', '(1+{nom})(1+{inf}) − 1', v => v.nom + v.inf],
+]);
+G('tvm', { r1: P(10, 40), r2: P(5, 30), p: D(1000, 9000, 500) }, [
+  ['An investment gains {r1} then loses {r2}. Total two-period return (absolute value of gain or loss)?', v => Math.abs((1 + v.r1) * (1 - v.r2) - 1) || NaN, '%', '(1+{r1})(1−{r2}) − 1', v => Math.abs(v.r1 - v.r2)],
+  ['{p} gains {r1} then loses {r2}. Ending value?', v => v.p * (1 + v.r1) * (1 - v.r2), '$', '{p} × (1+{r1}) × (1−{r2})', v => v.p * (1 + v.r1 - v.r2)],
+]);
+G('tvm', { r1: P(8, 30), r2: P(1, 6), r3: P(10, 25) }, [
+  ['Returns of {r1}, {r2} and {r3} in three years. Geometric average return?', v => Math.cbrt((1 + v.r1) * (1 + v.r2) * (1 + v.r3)) - 1, '%', '[(1+{r1})(1+{r2})(1+{r3})]^(1/3) − 1', v => (v.r1 + v.r2 + v.r3) / 3],
+  ['Returns of {r1}, {r2} and {r3} in three years. Arithmetic average return?', v => (v.r1 + v.r2 + v.r3) / 3, '%', '({r1}+{r2}+{r3}) ÷ 3', v => Math.cbrt((1 + v.r1) * (1 + v.r2) * (1 + v.r3)) - 1],
+]);
+
+// ---------- Cost of capital ----------
+const CAPM = { rf: P(2, 5, 0.25), b: X(0.6, 1.8, 0.05), mrp: P(4, 7, 0.25) };
+G('coc', CAPM, [
+  ['Risk-free {rf}, beta {b}, market risk premium {mrp}. Cost of equity (CAPM)?', v => v.rf + v.b * v.mrp, '%', '{rf} + {b} × {mrp}', v => v.b * v.mrp, v => v.rf + v.mrp],
+  ['Risk-free {rf}, beta {b}, market risk premium {mrp}. What is the stock\'s risk premium?', v => v.b * v.mrp, '%', '{b} × {mrp}', v => v.rf + v.b * v.mrp],
+]);
+G('coc', { rf: P(2, 5, 0.25), b: X(0.6, 1.8, 0.05), rm: P(8, 12, 0.5), sp: P(1, 4, 0.5), act: P(10, 22) }, [
+  ['Risk-free {rf}, beta {b}, expected MARKET return {rm}. Cost of equity?', v => v.rf + v.b * (v.rm - v.rf), '%', '{rf} + {b} × ({rm} − {rf})', v => v.rf + v.b * v.rm],
+  ['Risk-free {rf}, beta {b}, market return {rm}, size premium {sp}. Cost of equity (build-up CAPM)?', v => v.rf + v.b * (v.rm - v.rf) + v.sp, '%', '{rf} + {b} × ({rm} − {rf}) + {sp}', v => v.rf + v.b * (v.rm - v.rf)],
+  ['A stock returned {act}. Risk-free {rf}, beta {b}, market {rm}. Size of Jensen\'s alpha?', v => Math.abs(v.act - v.rf - v.b * (v.rm - v.rf)) || NaN, '%', '|{act} − CAPM return|', v => Math.abs(v.act - v.rm)],
+]);
+G('coc', { rf: P(2, 5, 0.25), ke: P(9, 15, 0.5), mrp: P(4, 7, 0.5) }, [
+  ['Cost of equity {ke}, risk-free {rf}, market risk premium {mrp}. Implied beta?', v => (v.ke - v.rf) / v.mrp, 'n', '({ke} − {rf}) ÷ {mrp}', v => v.ke / v.mrp],
+]);
+G('coc', { bu: X(0.6, 1.4, 0.05), de: P(10, 100, 5), t: P(20, 30), bl: X(0.9, 2, 0.05) }, [
+  ['Unlevered beta {bu}, D/E {de}, tax {t}. Levered beta (Hamada)?', v => v.bu * (1 + (1 - v.t) * v.de), 'n', '{bu} × [1 + (1 − {t}) × {de}]', v => v.bu * (1 + v.de)],
+  ['Levered beta {bl}, D/E {de}, tax {t}. Unlevered beta?', v => v.bl / (1 + (1 - v.t) * v.de), 'n', '{bl} ÷ [1 + (1 − {t}) × {de}]', v => v.bl / (1 + v.de), v => v.bl * (1 + (1 - v.t) * v.de)],
+]);
+G('coc', { bl: X(0.9, 1.8, 0.05), de1: P(20, 60, 5), de2: P(70, 150, 10), t: P(20, 30), rf: P(3, 4, 0.25), mrp: P(5, 6, 0.25) }, [
+  ['Levered beta {bl} at D/E {de1}, tax {t}. Relevered beta at D/E {de2}?', v => v.bl / (1 + (1 - v.t) * v.de1) * (1 + (1 - v.t) * v.de2), 'n', 'Unlever at {de1}, relever at {de2}', v => v.bl * v.de2 / v.de1],
+  ['Levered beta {bl} at D/E {de1}, tax {t}, risk-free {rf}, premium {mrp}. New cost of equity if D/E becomes {de2}?', v => v.rf + v.bl / (1 + (1 - v.t) * v.de1) * (1 + (1 - v.t) * v.de2) * v.mrp, '%', 'Relever beta, then CAPM', v => v.rf + v.bl * v.mrp],
+]);
+G('coc', { b1: X(0.7, 1.1, 0.05), b2: X(1.15, 1.6, 0.05), w: P(20, 80, 5) }, [
+  ['A portfolio holds {w} in a stock with beta {b1} and the rest in one with beta {b2}. Portfolio beta?', v => v.w * v.b1 + (1 - v.w) * v.b2, 'n', '{w}×{b1} + (1−{w})×{b2}', v => (v.b1 + v.b2) / 2],
+]);
+G('coc', { cov: N(20, 90), varm: N(25, 60) }, [
+  ['Covariance of stock and market is {cov} (%²), market variance {varm} (%²). Beta?', v => v.cov / v.varm, 'n', '{cov} ÷ {varm}', v => v.varm / v.cov],
+]);
+G('coc', { rho: N(0.3, 0.9, 0.05), ss: P(20, 50), sm: P(12, 20) }, [
+  ['Correlation with market {rho}, stock volatility {ss}, market volatility {sm}. Beta?', v => v.rho * v.ss / v.sm, 'n', '{rho} × {ss} ÷ {sm}', v => v.ss / v.sm],
+]);
+const W = { e: M(400, 2000, 50), d: M(100, 900, 50), ke: P(9, 15, 0.5), kd: P(4, 8, 0.25), t: P(20, 30) };
+const wacc = v => (v.e * v.ke + v.d * v.kd * (1 - v.t)) / (v.e + v.d);
+const WQ = 'Market equity {e}, debt {d}, cost of equity {ke}, pre-tax cost of debt {kd}, tax {t}. ';
+G('coc', W, [
+  [WQ + 'WACC?', wacc, '%', '(E×{ke} + D×{kd}×(1−{t})) ÷ (E+D)', v => (v.e * v.ke + v.d * v.kd) / (v.e + v.d), v => (v.ke + v.kd) / 2],
+  [WQ + 'After-tax cost of debt?', v => v.kd * (1 - v.t), '%', '{kd} × (1 − {t})', v => v.kd],
+  [WQ + 'Weight of debt in the capital structure?', v => v.d / (v.d + v.e), '%', '{d} ÷ ({d} + {e})', v => v.d / v.e],
+  [WQ + 'Weight of equity in the capital structure?', v => v.e / (v.d + v.e), '%', '{e} ÷ ({d} + {e})', v => v.d / (v.d + v.e)],
+]);
+G('coc', { e: M(400, 2000, 50), d: M(100, 900, 50), pf: M(50, 300, 50), ke: P(10, 15, 0.5), kd: P(4, 7, 0.5), kp: P(7, 9, 0.25), t: P(20, 30) }, [
+  ['Equity {e} at {ke}, preferred {pf} at {kp}, debt {d} at {kd} pre-tax, tax {t}. WACC?', v => (v.e * v.ke + v.pf * v.kp + v.d * v.kd * (1 - v.t)) / (v.e + v.pf + v.d), '%', 'Weight each cost by market value; only debt is tax-effected', v => (v.e * v.ke + (v.pf * v.kp + v.d * v.kd) * (1 - v.t)) / (v.e + v.pf + v.d)],
+]);
+G('coc', { div: D(1, 5, 0.25), px: D(30, 90), g: P(2, 7, 0.5) }, [
+  ['Next year\'s dividend {div}, price {px}, growth {g}. Cost of equity (dividend discount model)?', v => v.div / v.px + v.g, '%', '{div} ÷ {px} + {g}', v => v.div / v.px],
+  ['This year\'s dividend (just paid) {div}, price {px}, growth {g}. Cost of equity?', v => v.div * (1 + v.g) / v.px + v.g, '%', '{div} × (1+{g}) ÷ {px} + {g}', v => v.div / v.px + v.g],
+]);
+G('coc', { pd: D(3, 8, 0.25), px: D(60, 110) }, [
+  ['Preferred stock pays {pd} a year and trades at {px}. Cost of preferred?', v => v.pd / v.px, '%', '{pd} ÷ {px}', v => v.pd / 100],
+]);
+G('coc', { kd: P(4, 8, 0.25), spread: P(2, 5, 0.25), rf: P(3, 5, 0.25), pdflt: P(1, 6, 0.5), lgd: P(40, 70, 5) }, [
+  ['Risk-free {rf} plus a credit spread of {spread}, tax rate {pdflt}. Pre-tax cost of debt?', v => v.rf + v.spread, '%', '{rf} + {spread}', v => (v.rf + v.spread) * (1 - v.pdflt)],
+  ['Default probability {pdflt} a year, loss given default {lgd}. Expected annual loss rate?', v => v.pdflt * v.lgd, '%', '{pdflt} × {lgd}', v => v.pdflt * (1 - v.lgd)],
+]);
+G('coc', { ret: P(10, 22), rf: P(2, 4, 0.5), sd: P(12, 30), b: X(0.7, 1.5, 0.1), te: P(3, 8), bm: P(5, 9) }, [
+  ['Return {ret}, risk-free {rf}, standard deviation {sd}. Sharpe ratio?', v => (v.ret - v.rf) / v.sd, 'n', '({ret} − {rf}) ÷ {sd}', v => v.ret / v.sd],
+  ['Return {ret}, risk-free {rf}, beta {b}. Treynor ratio?', v => (v.ret - v.rf) / v.b, '%', '({ret} − {rf}) ÷ {b}', v => v.ret / v.b],
+  ['Portfolio return {ret}, benchmark {bm}, tracking error {te}. Information ratio?', v => (v.ret - v.bm) / v.te, 'n', '({ret} − {bm}) ÷ {te}', v => v.ret / v.te],
+]);
+G('coc', { s1: P(15, 30), s2: P(20, 40), w: P(30, 70, 10), rho: N(0.1, 0.8, 0.1) }, [
+  ['Two assets: volatilities {s1} and {s2}, weight {w} in the first, correlation {rho}. Portfolio volatility?', v => Math.sqrt(Math.pow(v.w * v.s1, 2) + Math.pow((1 - v.w) * v.s2, 2) + 2 * v.w * (1 - v.w) * v.rho * v.s1 * v.s2), '%', '√(w₁²σ₁² + w₂²σ₂² + 2w₁w₂ρσ₁σ₂)', v => v.w * v.s1 + (1 - v.w) * v.s2],
+]);
+
+// ---------- Free cash flow & DCF ----------
+const FC = { ebit: M(200, 600), t: P(20, 30), da: M(40, 120), capex: M(130, 260), nwc: M(5, 50, 5) };
+const ufcf = v => v.ebit * (1 - v.t) + v.da - v.capex - v.nwc;
+const FQ = 'EBIT {ebit}, tax {t}, D&A {da}, capex {capex}, increase in NWC {nwc}. ';
+G('dcf', FC, [
+  [FQ + 'Unlevered free cash flow?', ufcf, '$m', '{ebit}×(1−{t}) + {da} − {capex} − {nwc}', v => ufcf(v) - v.da, v => v.ebit + v.da - v.capex - v.nwc],
+  [FQ + 'NOPAT?', v => v.ebit * (1 - v.t), '$m', '{ebit} × (1 − {t})', ufcf],
+  [FQ + 'Net reinvestment (capex − D&A + ΔNWC)?', v => v.capex - v.da + v.nwc, '$m', '{capex} − {da} + {nwc}', v => v.capex + v.nwc],
+  [FQ + 'Reinvestment rate (net reinvestment ÷ NOPAT)?', v => (v.capex - v.da + v.nwc) / (v.ebit * (1 - v.t)), '%', '({capex} − {da} + {nwc}) ÷ NOPAT', v => v.capex / (v.ebit * (1 - v.t))],
+]);
+G('dcf', { eb: M(300, 900), da: M(40, 120), t: P(20, 30), capex: M(50, 150), nwc: M(5, 40, 5), int: M(10, 60, 5), nb: M(10, 80, 5) }, [
+  ['EBITDA {eb}, D&A {da}, tax {t}, capex {capex}, NWC increase {nwc}. Unlevered FCF?', v => (v.eb - v.da) * (1 - v.t) + v.da - v.capex - v.nwc, '$m', '({eb}−{da})×(1−{t}) + {da} − {capex} − {nwc}', v => v.eb * (1 - v.t) - v.capex - v.nwc],
+  ['EBITDA {eb}, D&A {da}, interest {int}, tax {t}, capex {capex}, NWC increase {nwc}, net borrowing {nb}. FCF to equity?', v => (v.eb - v.da - v.int) * (1 - v.t) + v.da - v.capex - v.nwc + v.nb, '$m', 'Net income + D&A − capex − ΔNWC + net borrowing', v => (v.eb - v.da) * (1 - v.t) + v.da - v.capex - v.nwc],
+]);
+G('dcf', { f: M(100, 600), w: P(7, 12, 0.5), n: Y(1, 6) }, [
+  ['A cash flow of {f} arrives in {n}; WACC {w}. Present value?', v => v.f / Math.pow(1 + v.w, v.n), '$m', '{f} ÷ (1+{w})^{n}', v => v.f / (1 + v.w * v.n)],
+  ['A cash flow of {f} arrives in year {n}; WACC {w}. Present value using the mid-year convention?', v => v.f / Math.pow(1 + v.w, v.n - 0.5), '$m', '{f} ÷ (1+{w})^({n}−0.5)', v => v.f / Math.pow(1 + v.w, v.n)],
+  ['WACC {w}. Discount factor for year {n}?', v => 1 / Math.pow(1 + v.w, v.n), 'n', '1 ÷ (1+{w})^{n}', v => 1 - v.w * v.n],
+]);
+G('dcf', { c1: M(50, 200), c2: M(100, 300), c3: M(150, 400), w: P(7, 12) }, [
+  ['Cash flows of {c1}, {c2} and {c3} in years 1–3. PV at {w}?', v => v.c1 / (1 + v.w) + v.c2 / Math.pow(1 + v.w, 2) + v.c3 / Math.pow(1 + v.w, 3), '$m', 'Discount each year at {w} and add', v => v.c1 + v.c2 + v.c3],
+]);
+const TV = { f: M(80, 140), w: P(8, 12, 0.5), g: P(1, 4, 0.5), n: Y(5, 7), pv: M(300, 1200), nd: M(100, 600), sh: SH(20, 200), eb: M(300, 700), m: X(6, 12, 0.5) };
+const tvg = v => v.f * (1 + v.g) / (v.w - v.g);
+G('dcf', TV, [
+  ['Final-year FCF {f}, growth {g}, WACC {w}. Terminal value (Gordon growth)?', tvg, '$m', '{f} × (1+{g}) ÷ ({w} − {g})', v => v.f / (v.w - v.g), v => v.f / v.w],
+  ['Final-year EBITDA {eb}, exit multiple {m}. Terminal value?', v => v.eb * v.m, '$m', '{eb} × {m}', v => v.eb * v.m / (1 + v.w)],
+  ['Terminal value is calculated as of year {n} from FCF {f}, growth {g}, WACC {w}. What is its present value?', v => tvg(v) / Math.pow(1 + v.w, v.n), '$m', 'TV ÷ (1+{w})^{n}', tvg],
+  ['PV of forecast FCFs {pv}, final-year FCF {f} (year {n}), g {g}, WACC {w}. Enterprise value?', v => v.pv + tvg(v) / Math.pow(1 + v.w, v.n), '$m', '{pv} + PV of terminal value', v => v.pv + tvg(v)],
+  ['PV of forecast FCFs {pv}, final FCF {f} (year {n}), g {g}, WACC {w}. What share of EV comes from terminal value?', v => { const t = tvg(v) / Math.pow(1 + v.w, v.n); return t / (t + v.pv); }, '%', 'PV(TV) ÷ EV', v => tvg(v) / (tvg(v) + v.pv)],
+  ['Final EBITDA {eb}, exit multiple {m}, final FCF {f}, WACC {w}. Implied perpetual growth rate?', v => (v.eb * v.m * v.w - v.f) / (v.eb * v.m + v.f), '%', '(TV×WACC − FCF) ÷ (TV + FCF)', v => v.w - v.f / (v.eb * v.m)],
+  ['Final EBITDA {eb}, final FCF {f}, g {g}, WACC {w}. Implied exit EBITDA multiple?', v => tvg(v) / v.eb, 'x', 'Gordon terminal value ÷ {eb}', v => v.f / v.eb],
+]);
+G('dcf', { ev: M(1000, 5000, 100), debt: M(200, 900), cash: M(50, 400), pref: M(10, 100), nci: M(10, 100), inv: M(10, 100), sh: SH(20, 200) }, [
+  ['Enterprise value {ev}, debt {debt}, cash {cash}. Equity value?', v => v.ev - v.debt + v.cash, '$m', '{ev} − {debt} + {cash}', v => v.ev + v.debt - v.cash],
+  ['Enterprise value {ev}, debt {debt}, cash {cash}, {sh}. Implied share price?', v => (v.ev - v.debt + v.cash) / v.sh, '$', '({ev} − {debt} + {cash}) ÷ {sh}', v => v.ev / v.sh],
+  ['EV {ev}, debt {debt}, preferred {pref}, noncontrolling interest {nci}, cash {cash}, equity investments {inv}. Common equity value?', v => v.ev - v.debt - v.pref - v.nci + v.cash + v.inv, '$m', '{ev} − {debt} − {pref} − {nci} + {cash} + {inv}', v => v.ev - v.debt + v.cash],
+]);
+G('dcf', { d: D(1, 6, 0.25), r: P(8, 12, 0.5), g: P(2, 6, 0.5) }, [
+  ['Next dividend {d}, growth {g}, required return {r}. Share value (Gordon)?', v => v.d / (v.r - v.g), '$', '{d} ÷ ({r} − {g})', v => v.d / v.r],
+  ['Dividend just paid {d}, growth {g}, required return {r}. Share value?', v => v.d * (1 + v.g) / (v.r - v.g), '$', '{d} × (1+{g}) ÷ ({r} − {g})', v => v.d / (v.r - v.g)],
+  ['Dividend just paid {d}, growth {g}, required return {r}. Expected price one year from now?', v => v.d * Math.pow(1 + v.g, 2) / (v.r - v.g), '$', 'D₂ ÷ ({r} − {g})', v => v.d * (1 + v.g) / (v.r - v.g)],
+]);
+G('dcf', { d: D(1, 4, 0.25), r: P(10, 13, 0.5), g1: P(10, 20), g2: P(2, 5, 0.5) }, [
+  ['Two-stage DDM: dividend just paid {d}, grows {g1} for 2 years then {g2}; required return {r}. Value per share?', v => { const d1 = v.d * (1 + v.g1), d2 = d1 * (1 + v.g1); return d1 / (1 + v.r) + (d2 + d2 * (1 + v.g2) / (v.r - v.g2)) / Math.pow(1 + v.r, 2); }, '$', 'PV(D₁) + PV(D₂ + terminal value at year 2)', v => v.d * (1 + v.g2) / (v.r - v.g2)],
+]);
+G('dcf', { roic: P(10, 30), rr: P(20, 60, 5), g: P(3, 6, 0.5) }, [
+  ['Return on invested capital {roic}, reinvestment rate {rr}. Expected growth in NOPAT?', v => v.roic * v.rr, '%', '{roic} × {rr}', v => v.roic * (1 - v.rr)],
+  ['To grow {g} a year with a ROIC of {roic}, what reinvestment rate is needed?', v => v.g / v.roic, '%', '{g} ÷ {roic}', v => v.roic - v.g],
+]);
+G('dcf', { nopat: M(100, 600), g: P(2, 4, 0.5), roic: P(12, 25), w: P(8, 11, 0.5) }, [
+  ['NOPAT next year {nopat}, growth {g}, ROIC {roic}, WACC {w}. Value using the key value-driver formula?', v => v.nopat * (1 - v.g / v.roic) / (v.w - v.g), '$m', 'NOPAT × (1 − g/ROIC) ÷ (WACC − g)', v => v.nopat / (v.w - v.g)],
+]);
+G('dcf', { vb: M(900, 2000, 50), vh: M(2100, 2600, 50), vl: M(500, 850, 50), ph: P(20, 35, 5), pl: P(10, 30, 5) }, [
+  ['Bull value {vh} ({ph} probability), bear {vl} ({pl}), otherwise base {vb}. Probability-weighted value?', v => v.ph * v.vh + v.pl * v.vl + (1 - v.ph - v.pl) * v.vb, '$m', 'Σ probability × value', v => (v.vh + v.vl + v.vb) / 3],
+]);
+G('dcf', { iv: D(30, 90), px: D(20, 29) }, [
+  ['Intrinsic value {iv}, market price {px}. Implied upside?', v => v.iv / v.px - 1, '%', '{iv} ÷ {px} − 1', v => 1 - v.px / v.iv],
+  ['Intrinsic value {iv}, market price {px}. Margin of safety (relative to intrinsic value)?', v => 1 - v.px / v.iv, '%', '1 − {px} ÷ {iv}', v => v.iv / v.px - 1],
+]);
+G('dcf', { bv: D(15, 40), roe: P(13, 22), r: P(8, 12), g: P(2, 6) }, [
+  ['Book value per share {bv}, ROE {roe}, cost of equity {r}. Next year\'s residual income per share?', v => (v.roe - v.r) * v.bv, '$', '({roe} − {r}) × {bv}', v => v.roe * v.bv],
+  ['Book value {bv}, ROE {roe}, cost of equity {r}, growth {g}. Value per share (residual income model)?', v => v.bv + (v.roe - v.r) * v.bv / (v.r - v.g), '$', 'BV + (ROE − r) × BV ÷ (r − g)', v => v.bv],
+  ['ROE {roe}, growth {g}, cost of equity {r}. Justified price-to-book?', v => (v.roe - v.g) / (v.r - v.g), 'x', '(ROE − g) ÷ (r − g)', v => v.roe / v.r],
+]);
+G('dcf', { pay: P(30, 70, 5), r: P(8, 12, 0.5), g: P(2, 6, 0.5) }, [
+  ['Payout {pay}, cost of equity {r}, growth {g}. Justified forward P/E?', v => v.pay / (v.r - v.g), 'x', '{pay} ÷ ({r} − {g})', v => 1 / v.r],
+  ['Payout {pay}, cost of equity {r}, growth {g}. Justified trailing P/E?', v => v.pay * (1 + v.g) / (v.r - v.g), 'x', '{pay} × (1+{g}) ÷ ({r} − {g})', v => v.pay / (v.r - v.g)],
+]);
+G('dcf', { ev: M(1000, 3000, 100), f: M(40, 80), w: P(9, 12, 0.5) }, [
+  ['EV {ev}, next year\'s FCF {f}, WACC {w}. What perpetual growth does the market imply?', v => v.w - v.f / v.ev, '%', 'g = WACC − FCF ÷ EV', v => v.f / v.ev],
+]);
+G('dcf', { vu: M(800, 3000, 100), d: M(200, 700, 50), t: P(20, 30), cost: M(10, 60, 5) }, [
+  ['Unlevered firm value {vu}, permanent debt {d}, tax {t}. Levered value (M&M with taxes)?', v => v.vu + v.t * v.d, '$m', '{vu} + {t} × {d}', v => v.vu + v.d],
+  ['APV: unlevered value {vu}, debt {d}, tax {t}, PV of distress costs {cost}. Firm value?', v => v.vu + v.t * v.d - v.cost, '$m', '{vu} + {t}×{d} − {cost}', v => v.vu + v.t * v.d],
+]);
+G('dcf', { ru: P(9, 12, 0.5), rd: P(4, 7, 0.5), de: P(20, 150, 10) }, [
+  ['Unlevered cost of capital {ru}, cost of debt {rd}, D/E {de}, no taxes. Cost of equity (M&M II)?', v => v.ru + v.de * (v.ru - v.rd), '%', '{ru} + {de} × ({ru} − {rd})', v => v.ru],
+]);
+
+// ---------- Trading comps & multiples ----------
+const CO = { px: D(20, 80), sh: SH(50, 300, 10), debt: M(300, 1500, 50), cash: M(50, 600, 50), eb: M(200, 700), da: M(30, 100), rv: M(1500, 4000, 100), ni: M(80, 350), bv: M(600, 2000, 50) };
+const mcap = v => v.px * v.sh, evf = v => mcap(v) + v.debt - v.cash;
+const COQ = 'Price {px}, {sh}, debt {debt}, cash {cash}, EBITDA {eb}, D&A {da}, revenue {rv}, net income {ni}. ';
+G('comps', CO, [
+  [COQ + 'Market capitalisation?', mcap, '$m', '{px} × {sh}', evf],
+  [COQ + 'Enterprise value?', evf, '$m', 'Market cap + {debt} − {cash}', v => mcap(v) - v.debt + v.cash, mcap],
+  [COQ + 'EV / EBITDA?', v => evf(v) / v.eb, 'x', 'EV ÷ {eb}', v => mcap(v) / v.eb],
+  [COQ + 'EV / EBIT?', v => evf(v) / (v.eb - v.da), 'x', 'EV ÷ ({eb} − {da})', v => evf(v) / v.eb],
+  [COQ + 'EV / Revenue?', v => evf(v) / v.rv, 'x', 'EV ÷ {rv}', v => mcap(v) / v.rv],
+  [COQ + 'P / E?', v => mcap(v) / v.ni, 'x', 'Market cap ÷ {ni}', v => evf(v) / v.ni],
+  [COQ + 'Price / Sales?', v => mcap(v) / v.rv, 'x', 'Market cap ÷ {rv}', v => evf(v) / v.rv],
+  [COQ + 'Book equity {bv}. Price / Book?', v => mcap(v) / v.bv, 'x', 'Market cap ÷ {bv}', v => v.px / v.bv],
+]);
+G('comps', { m: X(6, 14, 0.5), eb: M(100, 600), debt: M(200, 900), cash: M(50, 300), sh: SH(20, 150) }, [
+  ['Peers trade at {m} EV/EBITDA. Target EBITDA {eb}. Implied enterprise value?', v => v.m * v.eb, '$m', '{m} × {eb}', v => v.m * v.eb - v.debt],
+  ['Peers trade at {m} EV/EBITDA. Target EBITDA {eb}, debt {debt}, cash {cash}. Implied equity value?', v => v.m * v.eb - v.debt + v.cash, '$m', '{m}×{eb} − {debt} + {cash}', v => v.m * v.eb],
+  ['Peers trade at {m} EV/EBITDA. Target EBITDA {eb}, debt {debt}, cash {cash}, {sh}. Implied share price?', v => (v.m * v.eb - v.debt + v.cash) / v.sh, '$', '({m}×{eb} − {debt} + {cash}) ÷ {sh}', v => v.m * v.eb / v.sh],
+]);
+G('comps', { pe: X(10, 25, 0.5), eps: D(1, 8, 0.25) }, [
+  ['Peer P/E {pe}, target EPS {eps}. Implied share price?', v => v.pe * v.eps, '$', '{pe} × {eps}', v => v.pe / v.eps],
+]);
+G('comps', { px: D(20, 90), e0: D(1, 4, 0.25), e1: D(4.25, 6, 0.25) }, [
+  ['Price {px}, last year\'s EPS {e0}, next year\'s forecast {e1}. Trailing P/E?', v => v.px / v.e0, 'x', '{px} ÷ {e0}', v => v.px / v.e1],
+  ['Price {px}, last year\'s EPS {e0}, next year\'s forecast {e1}. Forward P/E?', v => v.px / v.e1, 'x', '{px} ÷ {e1}', v => v.px / v.e0],
+]);
+G('comps', { pe: X(12, 36, 1), g: N(8, 30) }, [
+  ['P/E of {pe} with expected EPS growth of {g}% a year. PEG ratio?', v => v.pe / v.g, 'n', '{pe} ÷ {g}', v => v.g / v.pe],
+]);
+G('comps', { a: X(6, 8, 0.1), b: X(8.1, 9, 0.1), c: X(9.1, 10, 0.1), d: X(10.1, 12, 0.1), e: X(14, 25, 0.5) }, [
+  ['Peer EV/EBITDA multiples: {d}, {a}, {e}, {b}, {c}. Median?', v => v.c, 'x', 'Middle value of the sorted list', v => (v.a + v.b + v.c + v.d + v.e) / 5],
+  ['Peer EV/EBITDA multiples: {d}, {a}, {e}, {b}, {c}. Mean?', v => (v.a + v.b + v.c + v.d + v.e) / 5, 'x', 'Sum ÷ 5', v => v.c],
+]);
+G('comps', { ltm: M(400, 900), ytd1: M(300, 500), ytd0: M(200, 290) }, [
+  ['Last fiscal year EBITDA {ltm}; year-to-date {ytd1}; prior year-to-date {ytd0}. LTM EBITDA?', v => v.ltm + v.ytd1 - v.ytd0, '$m', 'FY + current YTD − prior YTD', v => v.ltm + v.ytd1],
+]);
+G('comps', { e1: M(100, 500), e2: M(510, 700), m: N(1, 11) }, [
+  ['Fiscal year 1 EBITDA {e1} and year 2 {e2}. {m} months of the calendar year fall in year 1 (rest in year 2). Calendarised EBITDA?', v => (v.m * v.e1 + (12 - v.m) * v.e2) / 12, '$m', '({m}×{e1} + (12−{m})×{e2}) ÷ 12', v => (v.e1 + v.e2) / 2],
+]);
+G('comps', { ev: M(1000, 5000, 100), eb: M(150, 500), g: P(5, 20), fcf: M(60, 200), mc: M(800, 3000, 100), div: M(20, 100), bb: M(20, 120) }, [
+  ['EV {ev}, current EBITDA {eb} growing {g}. Forward EV/EBITDA?', v => v.ev / (v.eb * (1 + v.g)), 'x', '{ev} ÷ ({eb} × (1+{g}))', v => v.ev / v.eb],
+  ['Market cap {mc}, free cash flow to equity {fcf}. FCF yield?', v => v.fcf / v.mc, '%', '{fcf} ÷ {mc}', v => v.mc / v.fcf / 100],
+  ['Market cap {mc}, dividends {div}, buybacks {bb}. Total shareholder payout yield?', v => (v.div + v.bb) / v.mc, '%', '({div} + {bb}) ÷ {mc}', v => v.div / v.mc],
+]);
+G('comps', { p0: D(20, 60), p1: D(61, 80), dv: D(1, 4, 0.25) }, [
+  ['Bought at {p0}, sold a year later at {p1}, received {dv} dividend. Total shareholder return?', v => (v.p1 - v.p0 + v.dv) / v.p0, '%', '({p1} − {p0} + {dv}) ÷ {p0}', v => (v.p1 - v.p0) / v.p0],
+]);
+G('comps', { ev: M(2000, 6000, 100), subs: N(2, 20), res: N(100, 900, 10), rooms: N(5, 50) }, [
+  ['EV {ev}, {subs} million subscribers. EV per subscriber (in $)?', v => v.ev / v.subs, '$', '{ev} ÷ {subs} million', v => v.ev * v.subs / 100],
+  ['EV {ev}, proved reserves {res} million barrels. EV per barrel (in $)?', v => v.ev / v.res, '$', '{ev} ÷ {res}', v => v.res / v.ev],
+]);
+G('comps', { g: P(10, 80, 5), m: P(-10, 30, 5) }, [
+  ['A SaaS company grows {g} with a {m} FCF margin. Rule of 40 score?', v => v.g + v.m, '%', 'Growth + margin = {g} + {m}', v => v.g - v.m],
+]);
+G('comps', { arpu: D(20, 100, 5), gm: P(60, 85, 5), churn: P(2, 8), cac: D(200, 900, 50) }, [
+  ['Monthly ARPU {arpu}, gross margin {gm}, monthly churn {churn}. Customer lifetime value (undiscounted)?', v => v.arpu * v.gm / v.churn, '$', '{arpu} × {gm} ÷ {churn}', v => v.arpu / v.churn],
+  ['Monthly ARPU {arpu}, gross margin {gm}, acquisition cost {cac}. CAC payback in months?', v => v.cac / (v.arpu * v.gm), 'n', '{cac} ÷ ({arpu} × {gm})', v => v.cac / v.arpu],
+  ['Monthly ARPU {arpu}, gross margin {gm}, churn {churn}, CAC {cac}. LTV / CAC?', v => v.arpu * v.gm / v.churn / v.cac, 'x', '(ARPU × GM ÷ churn) ÷ CAC', v => v.arpu / v.churn / v.cac],
+]);
+G('comps', { noi: M(20, 200, 5), cap: P(4, 9, 0.25), ffo: M(50, 300), sh: SH(20, 100), px: D(20, 60) }, [
+  ['A property has NOI {noi}; market cap rate {cap}. Value?', v => v.noi / v.cap, '$m', '{noi} ÷ {cap}', v => v.noi * v.cap * 100],
+  ['A REIT has FFO {ffo}, {sh}, price {px}. Price / FFO?', v => v.px / (v.ffo / v.sh), 'x', '{px} ÷ (FFO per share)', v => v.ffo / v.px],
+]);
+
+// ---------- M&A ----------
+const MA = { apx: D(40, 80), ash: SH(100, 400, 10), ani: M(300, 900), tpx: D(15, 40), tsh: SH(20, 80), tni: M(50, 200), prem: P(20, 45, 5) };
+const offer = v => v.tpx * (1 + v.prem), price = v => offer(v) * v.tsh, newSh = v => price(v) / v.apx;
+const MQ = 'Acquirer: price {apx}, {ash}, net income {ani}. Target: price {tpx}, {tsh}, net income {tni}. Premium {prem}, all stock. ';
+G('ma', MA, [
+  [MQ + 'Offer price per target share?', offer, '$', '{tpx} × (1 + {prem})', v => v.tpx],
+  [MQ + 'Equity purchase price?', price, '$m', '{tpx}×(1+{prem}) × {tsh}', v => v.tpx * v.tsh],
+  [MQ + 'New acquirer shares issued?', newSh, 'sh', 'Purchase price ÷ {apx}', v => v.tsh],
+  [MQ + 'Exchange ratio (acquirer shares per target share)?', v => offer(v) / v.apx, 'n', 'Offer price ÷ {apx}', v => v.tpx / v.apx],
+  [MQ + 'Pro forma EPS (no synergies)?', v => (v.ani + v.tni) / (v.ash + newSh(v)), '$', '({ani} + {tni}) ÷ ({ash} + new shares)', v => (v.ani + v.tni) / v.ash],
+  [MQ + 'Accretion or dilution: size of the % change in EPS?', v => Math.abs((v.ani + v.tni) / (v.ash + newSh(v)) / (v.ani / v.ash) - 1) || NaN, '%', '|Pro forma EPS ÷ standalone EPS − 1|', v => v.tni / v.ani],
+  [MQ + 'What % of the combined company do target holders own?', v => newSh(v) / (v.ash + newSh(v)), '%', 'New shares ÷ total pro forma shares', v => newSh(v) / v.ash],
+  [MQ + 'What P/E is being paid for the target?', v => price(v) / v.tni, 'x', 'Purchase price ÷ {tni}', v => v.tpx * v.tsh / v.tni],
+]);
+G('ma', { price: M(500, 3000, 100), ani: M(400, 1200, 50), ash: SH(100, 400, 10), tni: M(60, 250), kd: P(5, 9, 0.5), rc: P(2, 5, 0.5), t: P(20, 30) }, [
+  ['A {price} all-debt acquisition at {kd} interest, tax {t}. Annual after-tax financing cost?', v => v.price * v.kd * (1 - v.t), '$m', '{price} × {kd} × (1 − {t})', v => v.price * v.kd],
+  ['Acquirer NI {ani} with {ash}. It buys a target earning {tni} for {price}, all debt at {kd}, tax {t}. Pro forma EPS?', v => (v.ani + v.tni - v.price * v.kd * (1 - v.t)) / v.ash, '$', '({ani} + {tni} − after-tax interest) ÷ {ash}', v => (v.ani + v.tni) / v.ash],
+  ['Acquirer NI {ani} with {ash}. It buys a target earning {tni} for {price} of balance-sheet cash that earned {rc}, tax {t}. Pro forma EPS?', v => (v.ani + v.tni - v.price * v.rc * (1 - v.t)) / v.ash, '$', '({ani} + {tni} − forgone after-tax interest) ÷ {ash}', v => (v.ani + v.tni) / v.ash],
+]);
+G('ma', { kd: P(4, 10, 0.5), t: P(20, 30), pe: X(8, 30, 1) }, [
+  ['Debt costs {kd} pre-tax with a {t} tax rate. What is the after-tax cost of debt-funded consideration?', v => v.kd * (1 - v.t), '%', '{kd} × (1 − {t})', v => v.kd],
+  ['An acquirer trades at a P/E of {pe}. What is its cost of stock (earnings yield)?', v => 1 / v.pe, '%', '1 ÷ {pe}', v => v.pe / 100],
+]);
+G('ma', { ni: M(200, 900), sh: SH(100, 300, 10), tni: M(50, 200), ns: SH(20, 90), t: P(20, 30) }, [
+  ['Acquirer NI {ni}, {sh}; target NI {tni}; {ns} issued; tax {t}. What pre-tax synergies are needed to break even on EPS?', v => { const need = v.ni / v.sh * (v.sh + v.ns) - v.ni - v.tni; return need > 0 ? need / (1 - v.t) : NaN; }, '$m', '(Standalone EPS × new share count − combined NI) ÷ (1 − {t})', v => v.ni / v.sh * (v.sh + v.ns) - v.ni - v.tni],
+]);
+G('ma', { syn: M(20, 200, 5), t: P(20, 30), w: P(8, 11, 0.5), g: P(1, 3, 0.5), int: M(20, 150, 5), yrs: Y(2, 3) }, [
+  ['Run-rate pre-tax synergies {syn}, tax {t}, WACC {w}, no growth. Present value (starting next year)?', v => v.syn * (1 - v.t) / v.w, '$m', '{syn} × (1−{t}) ÷ {w}', v => v.syn / v.w],
+  ['Pre-tax synergies {syn} growing {g}, tax {t}, WACC {w}; one-off integration cost {int} today. Net synergy value?', v => v.syn * (1 - v.t) / (v.w - v.g) - v.int, '$m', 'PV of after-tax synergies − {int}', v => v.syn * (1 - v.t) / (v.w - v.g)],
+]);
+G('ma', { syn: M(350, 900, 10), prem: M(100, 280, 10), fees: M(10, 60, 5), sa: M(1000, 4000, 100), tg: M(400, 900, 50) }, [
+  ['PV of synergies {syn}, control premium paid {prem}, deal fees {fees}. NPV to the acquirer?', v => v.syn - v.prem - v.fees, '$m', '{syn} − {prem} − {fees}', v => v.syn - v.prem],
+  ['Acquirer is worth {sa}, target {tg} standalone, synergies {syn}. Value of the combined firm?', v => v.sa + v.tg + v.syn, '$m', '{sa} + {tg} + {syn}', v => v.sa + v.tg],
+  ['Target standalone value {tg}, synergies {syn}. What is the maximum price the acquirer should pay?', v => v.tg + v.syn, '$m', '{tg} + {syn}', v => v.tg],
+]);
+G('ma', { offer: D(40, 90), unaff: D(20, 35), px: F('$', v => Math.round(v.offer * 0.95)) }, [
+  ['Unaffected share price {unaff}, offer {offer}. Takeover premium?', v => v.offer / v.unaff - 1, '%', '{offer} ÷ {unaff} − 1', v => 1 - v.unaff / v.offer],
+  ['Cash offer {offer}, stock now trades at {px}. Merger-arbitrage spread (return if the deal closes)?', v => v.offer / v.px - 1, '%', '{offer} ÷ {px} − 1', v => v.offer / v.unaff - 1],
+  ['Offer {offer}, current price {px}, pre-announcement price {unaff}. Market-implied probability of closing (ignore time value)?', v => (v.px - v.unaff) / (v.offer - v.unaff), '%', '({px} − {unaff}) ÷ ({offer} − {unaff})', v => v.px / v.offer],
+]);
+G('ma', { cash: D(10, 30), er: N(0.2, 0.9, 0.05), apx: D(30, 80), tsh: SH(20, 100) }, [
+  ['Each target share gets {cash} cash plus {er} acquirer shares (at {apx}). Value per target share?', v => v.cash + v.er * v.apx, '$', '{cash} + {er} × {apx}', v => v.apx * v.er],
+  ['Each target share gets {cash} cash plus {er} acquirer shares (at {apx}). If the target has {tsh}, total purchase price?', v => (v.cash + v.er * v.apx) * v.tsh, '$m', '({cash} + {er}×{apx}) × {tsh}', v => v.cash * v.tsh],
+]);
+G('ma', { eq: M(500, 3000, 100), debt: M(100, 800, 50), cash: M(20, 300, 10), eb: M(80, 300), syn: M(10, 80, 5) }, [
+  ['Buy the equity for {eq}, assume {debt} debt, get {cash} cash. Transaction enterprise value?', v => v.eq + v.debt - v.cash, '$m', '{eq} + {debt} − {cash}', v => v.eq - v.debt + v.cash],
+  ['Equity price {eq}, debt {debt}, cash {cash}, EBITDA {eb}. Transaction EV/EBITDA?', v => (v.eq + v.debt - v.cash) / v.eb, 'x', 'EV ÷ {eb}', v => v.eq / v.eb],
+  ['Equity price {eq}, debt {debt}, cash {cash}, EBITDA {eb}, synergies {syn}. Synergy-adjusted EV/EBITDA?', v => (v.eq + v.debt - v.cash) / (v.eb + v.syn), 'x', 'EV ÷ ({eb} + {syn})', v => (v.eq + v.debt - v.cash) / v.eb],
+]);
+G('ma', { a: P(55, 85, 5), ni: M(100, 500, 10), eq: M(500, 2000, 100), share: P(20, 45, 5), dv: M(10, 40, 5) }, [
+  ['A parent owns {a} of a subsidiary that earns {ni}. Income attributable to noncontrolling interest?', v => (1 - v.a) * v.ni, '$m', '(1 − {a}) × {ni}', v => v.a * v.ni],
+  ['A firm owns {share} of an associate (equity method) bought for {eq}. Associate earns {ni} and the investor receives {dv} of dividends. Closing carrying value?', v => v.eq + v.share * v.ni - v.dv, '$m', '{eq} + {share}×{ni} − {dv}', v => v.eq + v.share * v.ni],
+  ['A firm owns {share} of an associate earning {ni}. Equity-method income?', v => v.share * v.ni, '$m', '{share} × {ni}', v => v.ni],
+]);
+
+// ---------- LBO & private equity ----------
+const L = { eb: M(100, 400), m: X(7, 11, 0.5), lev: X(4, 6, 0.5), fee: P(1, 3, 0.5), g: P(4, 12), n: Y(4, 6), pay: M(100, 400), cash: M(10, 80) };
+const ev0 = v => v.eb * v.m, debt0 = v => v.eb * v.lev, eq0 = v => ev0(v) * (1 + v.fee) - debt0(v);
+const ebN = v => v.eb * Math.pow(1 + v.g, v.n), eqN = v => ebN(v) * v.m - (debt0(v) - v.pay) + v.cash;
+const LQ1 = 'LBO: entry EBITDA {eb} at {m}, debt {lev} EBITDA, fees {fee} of EV. ';
+const LQ2 = 'EBITDA grows {g} for {n}, exit at the entry multiple, {pay} of debt repaid, {cash} cash at exit. ';
+G('lbo', L, [
+  [LQ1 + 'Purchase enterprise value?', ev0, '$m', '{eb} × {m}', v => v.eb * v.lev],
+  [LQ1 + 'Debt raised?', debt0, '$m', '{eb} × {lev}', ev0],
+  [LQ1 + 'Sponsor equity cheque?', eq0, '$m', 'EV + fees − debt', v => ev0(v) - debt0(v)],
+  [LQ1 + 'Equity as % of total sources?', v => eq0(v) / (eq0(v) + debt0(v)), '%', 'Equity ÷ (equity + debt)', v => eq0(v) / ev0(v)],
+  [LQ1 + LQ2 + 'Exit EBITDA?', ebN, '$m', '{eb} × (1+{g})^{n}', v => v.eb * (1 + v.g * v.n)],
+  [LQ1 + LQ2 + 'Exit equity value?', eqN, '$m', 'Exit EV − remaining debt + cash', v => ebN(v) * v.m],
+  [LQ1 + LQ2 + 'Money multiple (MOIC)?', v => eqN(v) / eq0(v), 'x', 'Exit equity ÷ entry equity', v => ebN(v) * v.m / ev0(v)],
+  [LQ1 + LQ2 + 'IRR?', v => Math.pow(eqN(v) / eq0(v), 1 / v.n) - 1, '%', 'MOIC^(1/{n}) − 1', v => (eqN(v) / eq0(v) - 1) / v.n],
+  [LQ1 + LQ2 + 'Value created from EBITDA growth?', v => (ebN(v) - v.eb) * v.m, '$m', '(Exit EBITDA − {eb}) × {m}', v => ebN(v) - v.eb],
+]);
+G('lbo', { moic: X(1.5, 4, 0.1), n: Y(3, 7) }, [
+  ['A sponsor earns {moic} its money over {n} with no interim distributions. IRR?', v => Math.pow(v.moic, 1 / v.n) - 1, '%', '{moic}^(1/{n}) − 1', v => (v.moic - 1) / v.n],
+]);
+G('lbo', { irr: P(15, 30), n: Y(3, 7), inv: M(100, 900, 50) }, [
+  ['A sponsor targets a {irr} IRR over {n}. Required money multiple?', v => Math.pow(1 + v.irr, v.n), 'x', '(1+{irr})^{n}', v => 1 + v.irr * v.n],
+  ['A sponsor invests {inv} and targets {irr} IRR over {n}. Required exit equity?', v => v.inv * Math.pow(1 + v.irr, v.n), '$m', '{inv} × (1+{irr})^{n}', v => v.inv * (1 + v.irr * v.n)],
+  ['Exit equity is expected to be {inv} in {n}. What is the most a sponsor can invest today and earn {irr}?', v => v.inv / Math.pow(1 + v.irr, v.n), '$m', '{inv} ÷ (1+{irr})^{n}', v => v.inv / (1 + v.irr * v.n)],
+]);
+G('lbo', { eb: M(100, 500), m0: X(7, 9, 0.5), m1: X(9.5, 12, 0.5) }, [
+  ['Entry at {m0}, exit at {m1}, EBITDA unchanged at {eb}. Value from multiple expansion?', v => (v.m1 - v.m0) * v.eb, '$m', '({m1} − {m0}) × {eb}', v => v.m1 * v.eb],
+]);
+G('lbo', { d: M(400, 1500, 50), fcf: M(50, 200), r: P(7, 11, 0.5), sweep: P(50, 100, 25), mand: P(1, 5) }, [
+  ['Debt {d}, free cash flow {fcf}, cash sweep {sweep}. Debt balance after one year?', v => v.d - v.fcf * v.sweep, '$m', '{d} − {sweep} × {fcf}', v => v.d - v.fcf],
+  ['Term loan {d} with {mand} mandatory amortisation and {r} interest on the opening balance. Year-1 total debt service?', v => v.d * (v.mand + v.r), '$m', '{d} × ({mand} + {r})', v => v.d * v.r],
+]);
+G('lbo', { eb: M(100, 500), sr: X(2.5, 4, 0.25), sub: X(1, 2, 0.25), r1: P(6, 8, 0.5), r2: P(10, 13, 0.5) }, [
+  ['EBITDA {eb}: senior debt {sr} at {r1}, subordinated {sub} at {r2}. Total interest expense?', v => v.eb * (v.sr * v.r1 + v.sub * v.r2), '$m', 'Each tranche × its rate', v => v.eb * (v.sr + v.sub) * v.r1],
+  ['EBITDA {eb}: senior debt {sr} at {r1}, subordinated {sub} at {r2}. Blended cost of debt?', v => (v.sr * v.r1 + v.sub * v.r2) / (v.sr + v.sub), '%', 'Weighted by tranche size', v => (v.r1 + v.r2) / 2],
+  ['EBITDA {eb}: senior debt {sr} at {r1}, subordinated {sub} at {r2}. EBITDA interest cover?', v => 1 / (v.sr * v.r1 + v.sub * v.r2), 'x', 'EBITDA ÷ total interest', v => 1 / ((v.sr + v.sub) * v.r1)],
+]);
+G('lbo', { p: M(50, 500, 10), r: P(8, 14), n: Y(3, 6) }, [
+  ['A {p} PIK note accrues {r} compounded annually. Balance after {n}?', v => v.p * Math.pow(1 + v.r, v.n), '$m', '{p} × (1+{r})^{n}', v => v.p * (1 + v.r * v.n)],
+]);
+G('lbo', { inv: M(100, 500, 50), dist: M(150, 700, 50), nav: M(50, 400, 50), fund: M(600, 2000, 100) }, [
+  ['Paid-in capital {inv}, distributions {dist}, remaining NAV {nav}. DPI?', v => v.dist / v.inv, 'x', '{dist} ÷ {inv}', v => (v.dist + v.nav) / v.inv],
+  ['Paid-in capital {inv}, distributions {dist}, remaining NAV {nav}. TVPI?', v => (v.dist + v.nav) / v.inv, 'x', '({dist} + {nav}) ÷ {inv}', v => v.dist / v.inv],
+]);
+G('lbo', { fund: M(500, 3000, 100), fee: P(1.5, 2, 0.25), gain: M(200, 1500, 50), carry: P(15, 25, 5) }, [
+  ['A {fund} fund charges a {fee} management fee on commitments. Annual fee?', v => v.fund * v.fee, '$m', '{fund} × {fee}', v => v.fund * v.fee * 10],
+  ['Fund profit {gain}, carried interest {carry} (no hurdle). GP carry?', v => v.gain * v.carry, '$m', '{gain} × {carry}', v => v.gain * (1 - v.carry)],
+]);
+
+// ---------- Capital budgeting ----------
+const PR = { c0: M(300, 900, 50), c: M(100, 300, 10), n: Y(4, 8), r: P(7, 13) };
+const npv = v => v.c * pvAnn(v.r, v.n) - v.c0;
+const PQ = 'A project costs {c0} and returns {c} a year for {n}; discount rate {r}. ';
+G('cap', PR, [
+  [PQ + 'NPV (size, whether positive or negative)?', v => npv(v), '$m', 'PV of inflows − {c0}', v => v.c * v.n - v.c0],
+  [PQ + 'Profitability index?', v => v.c * pvAnn(v.r, v.n) / v.c0, 'x', 'PV of inflows ÷ {c0}', v => v.c * v.n / v.c0],
+  [PQ + 'Payback period?', v => v.c0 / v.c, 'y', '{c0} ÷ {c}', v => v.n],
+  [PQ + 'Present value of the inflows?', v => v.c * pvAnn(v.r, v.n), '$m', '{c} × annuity factor', v => v.c * v.n],
+  [PQ + 'Equivalent annual cost of the {c0} outlay alone?', v => v.c0 / pvAnn(v.r, v.n), '$m', '{c0} ÷ annuity factor', v => v.c0 / v.n],
+]);
+G('cap', { c0: M(100, 500, 10), c1: M(100, 300, 10), c2: M(150, 500, 10), r: P(7, 13) }, [
+  ['Invest {c0} today; receive {c1} in year 1 and {c2} in year 2. NPV at {r} (size)?', v => -v.c0 + v.c1 / (1 + v.r) + v.c2 / Math.pow(1 + v.r, 2), '$m', '−{c0} + {c1}/(1+r) + {c2}/(1+r)²', v => v.c1 + v.c2 - v.c0],
+  ['Invest {c0} today; receive {c1} in year 1 and {c2} in year 2. IRR?', v => { const x = (-v.c1 + Math.sqrt(v.c1 * v.c1 + 4 * v.c2 * v.c0)) / (2 * v.c2); const i = 1 / x - 1; return i > 0 ? i : NaN; }, '%', 'Solve −C₀ + C₁/(1+i) + C₂/(1+i)² = 0', v => (v.c1 + v.c2) / v.c0 - 1],
+]);
+G('cap', { c0: M(100, 800, 10), c1: M(850, 1200, 10) }, [
+  ['Invest {c0} today, receive {c1} in one year. IRR?', v => v.c1 / v.c0 - 1, '%', '{c1} ÷ {c0} − 1', v => 1 - v.c0 / v.c1],
+]);
+G('cap', { c0: M(500, 900, 50), c1: M(100, 200, 10), c2: M(200, 300, 10), c3: M(300, 800, 10) }, [
+  ['Cost {c0}; inflows {c1}, {c2}, {c3} in years 1–3. Payback period (cash flows evenly spread)?', v => { const r = v.c0 - v.c1 - v.c2; return r > 0 && r <= v.c3 ? 2 + r / v.c3 : NaN; }, 'y', '2 + unrecovered amount ÷ year-3 flow', v => v.c0 / ((v.c1 + v.c2 + v.c3) / 3)],
+]);
+G('cap', { cost: M(200, 900, 50), life: Y(4, 8), sv: M(20, 150, 10), t: P(20, 30), nwc: M(20, 100, 10), ship: M(5, 40, 5), dr: M(100, 300), dc: M(20, 90), sunk: M(5, 50, 5) }, [
+  ['New machine {cost}, installation {ship}, working capital {nwc}, {sunk} already spent on a study. Year-0 cash outflow?', v => v.cost + v.ship + v.nwc, '$m', '{cost} + {ship} + {nwc} (study is sunk)', v => v.cost + v.ship + v.nwc + v.sunk],
+  ['Project adds revenue {dr} and costs {dc} yearly; machine {cost} depreciated straight-line to zero over {life}; tax {t}. Annual operating cash flow?', v => (v.dr - v.dc) * (1 - v.t) + v.cost / v.life * v.t, '$m', '(ΔRev − ΔCost)×(1−{t}) + depreciation × {t}', v => (v.dr - v.dc) * (1 - v.t)],
+  ['At project end: machine (book value zero) sells for {sv}, {nwc} of working capital is recovered, tax {t}. Terminal cash flow?', v => v.sv * (1 - v.t) + v.nwc, '$m', '{sv}×(1−{t}) + {nwc}', v => v.sv + v.nwc],
+]);
+G('cap', { a: M(500, 900, 50), ay: Y(3, 3), b: M(900, 1400, 50), by: Y(5, 6), r: P(8, 12) }, [
+  ['Machine A costs {a} and lasts {ay}; discount rate {r}. Equivalent annual cost?', v => v.a / pvAnn(v.r, v.ay), '$m', '{a} ÷ annuity factor', v => v.a / v.ay],
+  ['Machine B costs {b} and lasts {by}; discount rate {r}. Equivalent annual cost?', v => v.b / pvAnn(v.r, v.by), '$m', '{b} ÷ annuity factor', v => v.b / v.by],
+]);
+
+// ---------- Extra coverage ----------
+G('tax', { pre: M(200, 900), tax: M(30, 150), cash: M(20, 29) }, [
+  ['Pre-tax income {pre}, book tax expense {tax}, cash taxes paid {cash}. Cash tax rate?', v => v.cash / v.pre, '%', '{cash} ÷ {pre}', v => v.tax / v.pre],
+]);
+G('tax', { inc: M(200, 900), t: P(20, 30), cr: M(5, 30, 5) }, [
+  ['Taxable income {inc} at {t}, with a {cr} tax credit. Tax payable?', v => v.inc * v.t - v.cr, '$m', '{inc} × {t} − {cr}', v => (v.inc - v.cr) * v.t],
+  ['At a {t} tax rate, how much more valuable is a {cr} tax credit than a {cr} tax deduction?', v => v.cr * (1 - v.t), '$m', '{cr} − {cr} × {t}', v => v.cr * v.t],
+]);
+G('cap', { a: M(100, 400, 10), b: M(410, 900, 10), ra: P(18, 30), rb: P(10, 17), r: P(6, 9) }, [
+  ['Project A: invest {a}, one-year return of {ra}. Project B: invest {b}, one-year return of {rb}. At {r} cost of capital, what is the NPV of B?', v => v.b * (1 + v.rb) / (1 + v.r) - v.b, '$m', '{b} × (1+{rb}) ÷ (1+{r}) − {b}', v => v.b * (v.rb - v.r)],
+  ['Project A: invest {a}, one-year return of {ra}. Project B: invest {b}, one-year return of {rb}. What is the incremental IRR of choosing B over A?', v => { const x = (v.b * (1 + v.rb) - v.a * (1 + v.ra)) / (v.b - v.a) - 1; return x > 0 ? x : NaN; }, '%', 'Extra cash flow ÷ extra investment − 1', v => v.rb - v.ra + 0.2],
+]);
+G('cap', { nom: P(9, 14), inf: P(2, 4, 0.5), cf: M(100, 500, 10) }, [
+  ['Nominal discount rate {nom}, inflation {inf}. What real rate should discount real cash flows?', v => (1 + v.nom) / (1 + v.inf) - 1, '%', '(1+{nom}) ÷ (1+{inf}) − 1', v => v.nom - v.inf],
+  ['A real cash flow of {cf} arrives in 3 years with {inf} inflation. Nominal cash flow?', v => v.cf * Math.pow(1 + v.inf, 3), '$m', '{cf} × (1+{inf})³', v => v.cf * (1 + 3 * v.inf)],
+]);
+G('cap', { p: P(30, 70, 5), up: M(500, 900, 50), dn: M(100, 300, 50), c0: M(200, 350, 10), r: P(8, 12) }, [
+  ['Invest {c0} now. In one year the payoff is {up} with probability {p}, otherwise {dn}. NPV at {r} (size)?', v => (v.p * v.up + (1 - v.p) * v.dn) / (1 + v.r) - v.c0, '$m', 'Expected payoff ÷ (1+{r}) − {c0}', v => (v.up + v.dn) / 2 - v.c0],
+  ['Payoff in one year is {up} with probability {p}, otherwise {dn}. Expected payoff?', v => v.p * v.up + (1 - v.p) * v.dn, '$m', '{p}×{up} + (1−{p})×{dn}', v => (v.up + v.dn) / 2],
+]);
+G('inv', { old: D(10, 20), rep: D(21, 30), px: D(35, 60), q: U(100, 900) }, [
+  ['{q} units bought at {old} now cost {rep} to replace and sell for {px}. Under historical cost, gross profit on selling all of them?', v => v.q * (v.px - v.old), '$', '{q} × ({px} − {old})', v => v.q * (v.px - v.rep)],
+  ['{q} units bought at {old} now cost {rep} to replace and sell for {px}. How much of the reported profit is a holding (inflation) gain?', v => v.q * (v.rep - v.old), '$', '{q} × ({rep} − {old})', v => v.q * (v.px - v.old)],
+]);
+G('rat', { rv: M(1000, 5000, 100), emp: N(200, 4000, 100), ebit: M(100, 600) }, [
+  ['Revenue {rv} with {emp} employees. Revenue per employee, in $ thousands?', v => v.rv * 1000 / v.emp, 'n', '{rv} ÷ {emp} employees', v => v.emp / v.rv],
+]);
+G('dcf', { vps: D(30, 90), sh: SH(20, 200), debt: M(200, 900), cash: M(50, 190) }, [
+  ['Your DCF gives {vps} per share, with {sh}, debt {debt} and cash {cash}. What enterprise value does that imply?', v => v.vps * v.sh + v.debt - v.cash, '$m', '{vps} × {sh} + {debt} − {cash}', v => v.vps * v.sh - v.debt + v.cash],
+]);
+G('dcf', { f: M(100, 400), w: P(9, 11, 0.5), g: P(2, 3, 0.5), d: P(1, 1, 1) }, [
+  ['FCF next year {f}, WACC {w}, perpetual growth {g}. How much does value rise if WACC falls by {d}?', v => v.f / (v.w - v.d - v.g) - v.f / (v.w - v.g), '$m', '{f}/({w}−{d}−{g}) − {f}/({w}−{g})', v => v.f / (v.w - v.g) * v.d],
+  ['FCF next year {f}, WACC {w}, perpetual growth {g}. How much does value rise if growth is {d} higher?', v => v.f / (v.w - v.g - v.d) - v.f / (v.w - v.g), '$m', '{f}/({w}−{g}−{d}) − {f}/({w}−{g})', v => v.f / (v.w - v.g) * v.d],
+]);
+G('comps', { px: D(10, 80), shares: SH(50, 400, 10), own: P(5, 40, 5), sub: M(500, 3000, 100) }, [
+  ['A parent owns {own} of a listed company with a market cap of {sub}. In a sum-of-the-parts, what is that stake worth?', v => v.own * v.sub, '$m', '{own} × {sub}', v => v.sub],
+]);
+G('comps', { e1: M(100, 500), m1: X(6, 9, 0.5), e2: M(100, 500), m2: X(10, 16, 0.5), nd: M(100, 900, 50) }, [
+  ['Sum of the parts: segment 1 EBITDA {e1} at {m1}, segment 2 EBITDA {e2} at {m2}. Total enterprise value?', v => v.e1 * v.m1 + v.e2 * v.m2, '$m', '{e1}×{m1} + {e2}×{m2}', v => (v.e1 + v.e2) * (v.m1 + v.m2) / 2],
+  ['Sum of the parts: segment 1 EBITDA {e1} at {m1}, segment 2 EBITDA {e2} at {m2}, net debt {nd}. Equity value?', v => { const x = v.e1 * v.m1 + v.e2 * v.m2 - v.nd; return x > 0 ? x : NaN; }, '$m', '{e1}×{m1} + {e2}×{m2} − {nd}', v => v.e1 * v.m1 + v.e2 * v.m2],
+  ['Segment 1 EBITDA {e1} at {m1}, segment 2 EBITDA {e2} at {m2}. Blended EV/EBITDA multiple?', v => (v.e1 * v.m1 + v.e2 * v.m2) / (v.e1 + v.e2), 'x', 'Total EV ÷ total EBITDA', v => (v.m1 + v.m2) / 2],
+]);
+
+const TOPICS = [
+  ['bs', 'Balance sheet', 'BS', 'Core accounting'], ['is', 'Income statement', 'IS', 'Core accounting'],
+  ['cf', 'Cash flow', 'CF', 'Core accounting'], ['rev', 'Revenue & accruals', 'RA', 'Core accounting'],
+  ['wc', 'Working capital', 'WC', 'Operations'], ['inv', 'Inventory', 'IN', 'Operations'],
+  ['ppe', 'PP&E & goodwill', 'PP', 'Operations'], ['cost', 'Managerial & cost', 'MC', 'Operations'],
+  ['debt', 'Debt & leases', 'DL', 'Financing'], ['eps', 'Equity & EPS', 'EQ', 'Financing'],
+  ['tax', 'Taxes', 'TX', 'Financing'], ['rat', 'Ratios & DuPont', 'RT', 'Analysis'],
+  ['tvm', 'Time value of money', 'TV', 'Analysis'], ['coc', 'Cost of capital', 'CC', 'Valuation'],
+  ['dcf', 'DCF & intrinsic value', 'DC', 'Valuation'], ['comps', 'Comps & multiples', 'CM', 'Valuation'],
+  ['ma', 'M&A', 'MA', 'Deals'], ['lbo', 'LBO & PE', 'LB', 'Deals'], ['cap', 'Capital budgeting', 'CB', 'Deals']
+].map((t, i) => ({ id: t[0], name: t[1], code: t[2], group: t[3], color: ['y', 'l', 'o'][i % 3] }));
+const COL = { y: '#f5f38c', l: '#d9c2fa', o: '#e07a55' };
+const TOPIC = Object.fromEntries(TOPICS.map(t => [t.id, t]));
+const KEY = 'goodwill-hunting-v1';
+
+let save = { seen: {}, days: [], answered: 0, right: 0, len: 10, mode: 'choice', best: 0 };
+try { Object.assign(save, JSON.parse(localStorage.getItem(KEY)) || {}); } catch (e) {}
+const persist = () => { try { localStorage.setItem(KEY, JSON.stringify(save)); } catch (e) {} };
+
+const $app = document.getElementById('app'), $tabs = document.getElementById('tabs');
+let tab = 'home', group = 'All', session = null;
+
+// Original mascots: a spiky star, a coin and a little ledger book.
+const eyes = (x, y) => `<ellipse cx="${x}" cy="${y}" rx="7" ry="10" fill="#fff" stroke="#1b1b1b" stroke-width="2.5"/><ellipse cx="${x + 17}" cy="${y}" rx="7" ry="10" fill="#fff" stroke="#1b1b1b" stroke-width="2.5"/><circle cx="${x + 2}" cy="${y + 3}" r="3.5" fill="#1b1b1b"/><circle cx="${x + 19}" cy="${y + 3}" r="3.5" fill="#1b1b1b"/><path d="M${x - 2} ${y + 17}q11 10 22 0" fill="none" stroke="#1b1b1b" stroke-width="2.5" stroke-linecap="round"/>`;
+const legs = `<path d="M48 108l-8 30h-13M76 108l6 30h13" fill="none" stroke="#1b1b1b" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>`;
+const MASCOT = [
+  () => `<svg viewBox="0 0 120 145" aria-hidden="true">${legs}<path d="M62 6l11 30 30-14-13 31 27 11-28 11 14 30-31-13-10 27-11-28-31 14 14-31L6 63l29-10-13-30 30 13z" fill="#fff" stroke="#1b1b1b" stroke-width="3" stroke-linejoin="round"/>${eyes(52, 56)}</svg>`,
+  () => `<svg viewBox="0 0 120 145" aria-hidden="true">${legs}<circle cx="62" cy="66" r="46" fill="#fff" stroke="#1b1b1b" stroke-width="3"/><circle cx="62" cy="66" r="36" fill="none" stroke="#1b1b1b" stroke-width="2" stroke-dasharray="2 6"/>${eyes(53, 56)}<path d="M17 74L3 60M107 74l12-18" stroke="#1b1b1b" stroke-width="3" stroke-linecap="round"/></svg>`,
+  () => `<svg viewBox="0 0 120 145" aria-hidden="true">${legs}<rect x="24" y="18" width="78" height="94" rx="9" fill="#fff" stroke="#1b1b1b" stroke-width="3"/><path d="M38 18v94" stroke="#1b1b1b" stroke-width="3"/><path d="M50 32h40M50 41h28" stroke="#1b1b1b" stroke-width="2.5" stroke-linecap="round"/>${eyes(60, 66)}<path d="M24 80L8 92" stroke="#1b1b1b" stroke-width="3" stroke-linecap="round"/></svg>`
+];
+
+const today = (d = new Date()) => `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`;
+function streak() {
+  const d = new Date(); let n = 0;
+  if (!save.days.includes(today(d))) d.setDate(d.getDate() - 1);
+  while (save.days.includes(today(d))) { n++; d.setDate(d.getDate() - 1); }
+  return n;
+}
+const pool = id => BANK.filter(t => t.topic === id);
+const mastered = list => list.filter(t => save.seen[t.id] && save.seen[t.id][2] === 1).length;
+const missed = () => BANK.filter(t => save.seen[t.id] && save.seen[t.id][2] === 0);
+const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+
+// Least-practised questions come first, so the whole bank gets covered before repeats.
+function pick(list, n) {
+  return shuffle(list.slice()).sort((a, b) => (save.seen[a.id]?.[0] || 0) - (save.seen[b.id]?.[0] || 0)).slice(0, n);
+}
+function start(list, title, n = save.len) {
+  if (!list.length) return;
+  session = { title, items: shuffle(pick(list, n)), i: 0, right: 0, done: [], q: null, chosen: null };
+  next();
+}
+function next() {
+  const s = session;
+  if (s.i >= s.items.length) return results();
+  s.q = make(s.items[s.i]); s.chosen = null;
+  quiz();
+}
+
+const course = (t, i) => {
+  const p = pool(t.id);
+  return `<button class="course c${'ylo'.indexOf(t.color)}" data-topic="${t.id}"><h3>${t.name}</h3>${MASCOT[i % 3]()}<div class="big">${p.length} Qs</div><div class="meta"><span>★ ${mastered(p)} done</span><span>${Math.round(mastered(p) / p.length * 100)}%</span></div></button>`;
+};
+const item = t => {
+  const p = pool(t.id), m = mastered(p);
+  return `<button class="item" data-topic="${t.id}"><span class="dot" style="background:${COL[t.color]}">${t.code}</span><span class="t"><b>${t.name}</b><small>${m} of ${p.length} mastered</small><div class="bar"><i style="width:${m / p.length * 100}%"></i></div></span><span aria-hidden="true">›</span></button>`;
+};
+const header = () => `<div class="top"><div class="avatar">${MASCOT[1]().replace('<svg', '<svg width="34" height="40"')}</div><div class="hi">Goodwill Hunting<small>${BANK.length} questions, new numbers every time</small></div><span class="streak">${streak()} day streak</span></div>`;
+
+function home() {
+  const groups = ['All', ...new Set(TOPICS.map(t => t.group))];
+  const shown = TOPICS.filter(t => group === 'All' || t.group === group);
+  return header() +
+    `<div class="chips">${groups.map(g => `<button class="chip${g === group ? ' on' : ''}" data-group="${g}">${g}</button>`).join('')}</div>` +
+    `<button class="hero" data-act="mix"><h1>Daily mix</h1><p>${save.len} questions from ${group === 'All' ? 'every topic' : group}</p><span class="pill">Start quiz</span>${MASCOT[0]()}</button>` +
+    `<h2>Courses</h2><div class="row">${shown.map(course).join('')}</div>` +
+    `<h2>All topics</h2><div class="list">${shown.map(item).join('')}</div>`;
+}
+function practice() {
+  const m = missed();
+  const seg = (key, opts) => `<div class="seg">${opts.map(o => `<button class="chip${save[key] === o[0] ? ' on' : ''}" data-set="${key}" data-val="${o[0]}">${o[1]}</button>`).join('')}</div>`;
+  return header() + `<h2>Quiz length</h2>${seg('len', [[5, '5'], [10, '10'], [20, '20'], [50, '50']])}` +
+    `<h2>Answer style</h2>${seg('mode', [['choice', 'Multiple choice'], ['type', 'Type the answer']])}` +
+    `<h2>Practise</h2><div class="list">` +
+    [['mix-all', 'MX', 'Mixed exam', 'Random questions from the whole bank', 'y'],
+     ['missed', 'RE', 'Review mistakes', m.length ? `${m.length} to fix, with new numbers` : 'Nothing to review yet', 'o'],
+     ['new', 'NW', 'Unseen only', `${BANK.filter(t => !save.seen[t.id]).length} questions you have not tried`, 'l']]
+      .map(x => `<button class="item" data-act="${x[0]}"><span class="dot" style="background:${COL[x[4]]}">${x[1]}</span><span class="t"><b>${x[2]}</b><small>${x[3]}</small></span><span aria-hidden="true">›</span></button>`).join('') + '</div>';
+}
+function stats() {
+  const acc = save.answered ? Math.round(save.right / save.answered * 100) + '%' : '0%';
+  const tried = TOPICS.map(t => {
+    let n = 0, r = 0; pool(t.id).forEach(q => { const s = save.seen[q.id]; if (s) { n += s[0]; r += s[1]; } });
+    return { t, n, r };
+  }).filter(x => x.n).sort((a, b) => a.r / a.n - b.r / b.n);
+  return header() + `<div class="stats">` +
+    [[save.answered, 'answered', 'y'], [acc, 'accuracy', 'l'], [mastered(BANK), 'of ' + BANK.length + ' mastered', 'o'], [save.best, 'best run in a row', 'y']]
+      .map(x => `<div class="stat" style="background:${COL[x[2]]}"><b>${x[0]}</b><span>${x[1]}</span></div>`).join('') + '</div>' +
+    `<h2>Weakest first</h2>` + (tried.length ? `<div class="list">${tried.map(x => `<button class="item" data-topic="${x.t.id}"><span class="dot" style="background:${COL[x.t.color]}">${x.t.code}</span><span class="t"><b>${x.t.name}</b><small>${Math.round(x.r / x.n * 100)}% correct over ${x.n}</small><div class="bar"><i style="width:${x.r / x.n * 100}%"></i></div></span></button>`).join('')}</div>` : '<p class="empty">Take a quiz and your weak spots show up here.</p>') +
+    `<button class="link" data-act="reset">Reset my progress</button>`;
+}
+
+function render() {
+  session = null;
+  $tabs.hidden = false;
+  $app.innerHTML = { home, practice, stats }[tab]();
+  [...$tabs.children].forEach(b => b.classList.toggle('on', b.dataset.tab === tab));
+}
+
+function quiz() {
+  const s = session, q = s.q, t = TOPIC[q.topic], answered = s.chosen !== null;
+  $tabs.hidden = true;
+  const unit = { '$m': '$ millions', '$': 'dollars', '%': 'percent', x: 'a multiple', y: 'years', d: 'days', sh: 'million shares', u: 'units', n: 'a number' }[q.unit];
+  let body;
+  if (save.mode === 'choice') {
+    body = `<div class="opts">${q.options.map((o, i) => `<button class="opt${answered ? (o === q.correct ? ' right' : i === s.chosen ? ' wrong' : '') : ''}" data-opt="${i}" ${answered ? 'disabled' : ''}>${o}</button>`).join('')}</div>`;
+  } else {
+    body = answered ? `<div class="opts">${s.ok ? '' : `<div class="opt wrong">You: ${s.typed}</div>`}<div class="opt right">${q.correct}</div></div>`
+      : `<form id="typed"><input class="answer" id="ans" inputmode="decimal" autocomplete="off" placeholder="Answer in ${unit}" aria-label="Your answer in ${unit}"><button class="btn">Check</button></form>`;
+  }
+  $app.innerHTML = `<div class="qhead"><button class="x" data-act="quit" aria-label="Quit quiz">✕</button><div class="bar"><i style="width:${(s.i + (answered ? 1 : 0)) / s.items.length * 100}%"></i></div><span class="n">${s.i + 1}/${s.items.length}</span></div>` +
+    `<div class="qcard" style="background:${COL[t.color]}"><span class="tag">${t.name}</span><p>${q.text}</p></div>` + body +
+    (answered ? `<div class="why" role="status"><b>${s.ok ? 'Correct' : 'Not quite'}</b>${q.explain}</div><button class="btn" data-act="next">${s.i + 1 === s.items.length ? 'See results' : 'Next question'}</button>` +
+      (s.ok ? '' : `<button class="link" data-act="again">Try this one with new numbers</button>`) : '');
+  if (answered) document.querySelector('[data-act="next"]').scrollIntoView({ block: 'nearest' });
+  else window.scrollTo(0, 0);
+}
+
+let run = 0;
+function answer(ok) {
+  const s = session, id = s.q.id;
+  s.ok = ok;
+  const r = save.seen[id] || [0, 0, 0];
+  r[0]++; if (ok) r[1]++; r[2] = ok ? 1 : 0;
+  save.seen[id] = r; save.answered++;
+  if (ok) { save.right++; s.right++; run++; save.best = Math.max(save.best, run); } else run = 0;
+  if (!save.days.includes(today())) save.days = [...save.days, today()].slice(-400);
+  s.done[s.i] = ok;
+  persist(); quiz();
+}
+
+// Typed answers: accept rounding to what the choice list would show, or within 0.5%.
+function matches(text, q) {
+  const x = parseFloat(text.replace(/[^0-9.\-]/g, ''));
+  if (!Number.isFinite(x)) return false;
+  const target = q.unit === '%' ? q.value * 100 : q.value;
+  const tol = Math.max(Math.abs(target) * 0.005, q.unit === '$m' ? 0.1 : 0.011);
+  return Math.abs(Math.abs(x) - Math.abs(target)) <= tol && (x >= 0 || target < 0);
+}
+
+function results() {
+  const s = session, pc = Math.round(s.right / s.done.length * 100);
+  $app.innerHTML = `<div class="result">${MASCOT[pc >= 70 ? 0 : 2]().replace(/#1b1b1b" stroke-width="3" stroke-linecap/g, '#fff" stroke-width="3" stroke-linecap')}<h1>${pc >= 90 ? 'How do you like them apples?' : pc >= 70 ? 'Solid work' : pc >= 40 ? 'Getting there' : 'Worth another round'}</h1><div class="score">${pc}%</div><p>${s.right} of ${s.done.length} correct in ${s.title}</p><button class="btn" data-act="repeat">Go again with new numbers</button><button class="btn ghost" data-act="home">Back home</button></div>`;
+  s.over = true;
+  window.scrollTo(0, 0);
+}
+
+document.addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  const d = b.dataset;
+  if (d.tab) { tab = d.tab; render(); window.scrollTo(0, 0); }
+  else if (d.group) { group = d.group; render(); }
+  else if (d.topic) start(pool(d.topic), TOPIC[d.topic].name);
+  else if (d.set) { save[d.set] = d.set === 'len' ? +d.val : d.val; persist(); render(); }
+  else if (d.opt !== undefined && session && session.chosen === null) { session.chosen = +d.opt; answer(session.q.options[+d.opt] === session.q.correct); }
+  else if (d.act === 'mix') start(BANK.filter(t => group === 'All' || TOPIC[t.topic].group === group), 'the daily mix');
+  else if (d.act === 'mix-all') start(BANK, 'the mixed exam');
+  else if (d.act === 'missed') start(missed(), 'mistake review');
+  else if (d.act === 'new') start(BANK.filter(t => !save.seen[t.id]), 'unseen questions');
+  else if (d.act === 'next') { session.i++; next(); }
+  else if (d.act === 'again') { session.items.splice(session.i + 1, 0, session.items[session.i]); session.i++; next(); }
+  else if (d.act === 'repeat') { const ids = new Set(session.items); start([...ids], session.title, ids.size); }
+  else if (d.act === 'quit' || d.act === 'home') render();
+  else if (d.act === 'reset') {
+    if (b.dataset.armed) { save = { seen: {}, days: [], answered: 0, right: 0, len: save.len, mode: save.mode, best: 0 }; persist(); render(); }
+    else { b.dataset.armed = 1; b.textContent = 'Tap again to erase all progress'; }
+  }
+});
+document.addEventListener('submit', e => {
+  e.preventDefault();
+  const v = document.getElementById('ans').value.trim();
+  if (!v || session.chosen !== null) return;
+  session.chosen = -1; session.typed = v.replace(/</g, '&lt;');
+  answer(matches(v, session.q));
+});
+document.addEventListener('keydown', e => {
+  if (!session || session.over || e.target.tagName === 'INPUT') return;
+  if (session.chosen === null && /^[1-4]$/.test(e.key)) document.querySelector(`[data-opt="${e.key - 1}"]`)?.click();
+});
+render();
+
+if ('serviceWorker' in navigator && location.protocol !== 'file:') navigator.serviceWorker.register('sw.js');
+</script>
+</body>
+</html>
