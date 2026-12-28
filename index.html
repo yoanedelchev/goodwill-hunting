@@ -3,14 +3,15 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Goodwill Hunting</title>
+<title>ZeroSum</title>
 <meta name="claude:search" content="A phone quiz app for accounting, finance and valuation practice. Pick a topic, answer questions whose numbers change every time, and track mastery and mistakes. Dark design with yellow, lavender and orange cards and cartoon mascots.">
 <meta name="theme-color" content="#1b1b1b">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="Goodwill">
+<meta name="apple-mobile-web-app-title" content="ZeroSum">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&family=Unbounded:wght@500;600;700&display=swap">
 <link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-180.png">
 <style>
 :root{--bg:#1b1b1b;--card:#262626;--y:#f5f38c;--l:#d9c2fa;--o:#e07a55;--w:#fff;--mut:#9b9b9b;--ink:#1b1b1b;
@@ -1348,7 +1349,7 @@ const item = t => {
   const p = pool(t.id), m = mastered(p);
   return `<button class="item" data-topic="${t.id}"><span class="dot" style="background:${COL[t.color]}">${t.code}</span><span class="t"><b>${t.name}</b><small>${m} of ${p.length} mastered</small><div class="bar"><i style="width:${m / p.length * 100}%"></i></div></span><span aria-hidden="true">›</span></button>`;
 };
-const header = () => `<div class="top"><div class="avatar">${MASCOT[1]().replace('<svg', '<svg width="34" height="40"')}</div><div class="hi">Goodwill Hunting<small>${BANK.length} questions, new numbers every time</small></div><span class="streak">${streak()} day streak</span></div>`;
+const header = () => `<div class="top"><div class="avatar">${MASCOT[1]().replace('<svg', '<svg width="34" height="40"')}</div><div class="hi">ZeroSum</div><span class="streak">${streak()} day streak</span></div>`;
 
 function home() {
   const groups = ['All', ...new Set(TOPICS.map(t => t.group))];
