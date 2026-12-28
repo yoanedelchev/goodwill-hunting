@@ -15,6 +15,9 @@
 <style>
 :root{--bg:#1b1b1b;--card:#262626;--y:#f5f38c;--l:#d9c2fa;--o:#e07a55;--w:#fff;--mut:#9b9b9b;--ink:#1b1b1b;
   --head:"Unbounded","Avenir Next",system-ui,sans-serif;--body:"Instrument Sans",-apple-system,system-ui,sans-serif}
+/* Wide-gamut screens (iPhone): same channel values in Display P3 give richer accents. */
+@supports (color:color(display-p3 1 1 1)){@media (color-gamut:p3){:root{
+  --y:color(display-p3 .961 .953 .549);--l:color(display-p3 .851 .761 .980);--o:color(display-p3 .878 .478 .333)}}}
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
 html,body{background:var(--bg);color:var(--w);font-family:var(--body);min-height:100%;overscroll-behavior-y:none}
 body{font-size:16px;line-height:1.4}
@@ -1289,7 +1292,7 @@ const TOPICS = [
   ['dcf', 'DCF & intrinsic value', 'DC', 'Valuation'], ['comps', 'Comps & multiples', 'CM', 'Valuation'],
   ['ma', 'M&A', 'MA', 'Deals'], ['lbo', 'LBO & PE', 'LB', 'Deals'], ['cap', 'Capital budgeting', 'CB', 'Deals']
 ].map((t, i) => ({ id: t[0], name: t[1], code: t[2], group: t[3], color: ['y', 'l', 'o'][i % 3] }));
-const COL = { y: '#f5f38c', l: '#d9c2fa', o: '#e07a55' };
+const COL = { y: 'var(--y)', l: 'var(--l)', o: 'var(--o)' };
 const TOPIC = Object.fromEntries(TOPICS.map(t => [t.id, t]));
 const KEY = 'goodwill-hunting-v1';
 
