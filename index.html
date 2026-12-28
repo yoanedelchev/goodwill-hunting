@@ -17,7 +17,7 @@
 :root{--bg:#1b1b1b;--card:#262626;--y:#fbe580;--l:#e4c2f0;--o:#e5744a;--w:#fff;--mut:#9b9b9b;--ink:#1b1b1b;
   --head:"Unbounded","Avenir Next",system-ui,sans-serif;--body:"Instrument Sans",-apple-system,system-ui,sans-serif}
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
-html,body{background:var(--bg);color:var(--w);font-family:var(--body);min-height:100%;overscroll-behavior-y:none}
+html,body{overflow-x:hidden;background:var(--bg);color:var(--w);font-family:var(--body);min-height:100%;overscroll-behavior-y:none}
 body{font-size:16px;line-height:1.4}
 #app{max-width:480px;margin:0 auto;padding:calc(env(safe-area-inset-top) + 16px) 18px calc(env(safe-area-inset-bottom) + 100px);min-height:100vh;min-height:100dvh}
 button,input{font:inherit;color:inherit}
@@ -63,7 +63,11 @@ h1{font-size:28px}h2{font-size:19px;margin:26px 0 12px}h3{font-size:14px}
 
 .tabs{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + 12px);width:min(444px,calc(100% - 28px));background:#2c2c2c;border-radius:99px;display:flex;padding:7px;z-index:5}
 .tabs button{flex:1;border-radius:99px;padding:8px 0;font-size:12px;color:var(--mut);min-height:44px}
-.tabs button.on{background:var(--l);color:var(--ink);font-weight:600}
+.tabs button{position:relative;transition:color .2s}
+.tabs button.on{color:var(--ink);font-weight:600}
+/* One highlight that slides to the selected tab. */
+.tabs::before{content:"";position:absolute;top:7px;bottom:7px;left:7px;width:calc((100% - 14px)/3);border-radius:99px;background:var(--l);transform:translateX(calc(var(--i,0)*100%));transition:transform .22s cubic-bezier(.3,.8,.3,1)}
+@media (prefers-reduced-motion:reduce){.tabs::before,.tabs button{transition:none}}
 
 .qhead{display:flex;align-items:center;gap:12px}
 .x{width:40px;height:40px;border-radius:50%;border:1px solid #555;flex:none;font-size:18px}
@@ -94,6 +98,11 @@ h1{font-size:28px}h2{font-size:19px;margin:26px 0 12px}h3{font-size:14px}
 .empty{color:var(--mut);margin-top:16px;font-size:14px}
 .seg{display:flex;gap:8px;margin-top:10px}
 @media (prefers-reduced-motion:no-preference){.qcard,.why{animation:in .25s ease}@keyframes in{from{opacity:0;transform:translateY(8px)}}}
+/* Top filter: the yellow glides from the old choice to the new one. */
+.chips{position:relative;isolation:isolate}
+.glide{position:absolute;z-index:-1;border-radius:99px;background:var(--y)}
+/* Opening a course: its colour grows to fill the screen, then shrinks into the question card. */
+.flood{position:fixed;z-index:9}
 
 .tabs[hidden]{display:none}
 </style>
@@ -1386,7 +1395,7 @@ function render() {
   session = null;
   $tabs.hidden = false;
   $app.innerHTML = { home, practice, stats }[tab]();
-  [...$tabs.children].forEach(b => b.classList.toggle('on', b.dataset.tab === tab));
+  [...$tabs.children].forEach((b, i) => { const on = b.dataset.tab === tab; b.classList.toggle('on', on); if (on) $tabs.style.setProperty('--i', i); });
 }
 
 function quiz() {
@@ -1437,12 +1446,61 @@ function results() {
   window.scrollTo(0, 0);
 }
 
+const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+const EASE = 'cubic-bezier(.65,0,.25,1)';
+
+function switchGroup(next) {
+  const spot = c => ({ left: c.offsetLeft + 'px', top: c.offsetTop + 'px', width: c.offsetWidth + 'px', height: c.offsetHeight + 'px' });
+  const before = $app.querySelector('.chip.on'), from = before && spot(before), old = group;
+  group = next; render();
+  if (!from || old === next || calm()) return;
+  const chip = $app.querySelector('.chip.on'), was = $app.querySelector(`[data-group="${old}"]`);
+  const glide = document.createElement('i');
+  glide.className = 'glide';
+  Object.assign(glide.style, spot(chip));
+  chip.parentNode.append(glide);
+  // The chip stays clear until the moving colour has arrived on it.
+  chip.style.background = 'transparent'; chip.style.borderColor = 'transparent';
+  const timing = { duration: 240, easing: EASE };
+  glide.animate([from, spot(chip)], timing);
+  chip.animate([{ color: '#fff' }, { color: '#1b1b1b' }], timing);
+  was.animate([{ color: '#1b1b1b' }, { color: '#fff' }], timing);
+  setTimeout(() => { chip.style.background = chip.style.borderColor = ''; glide.remove(); }, timing.duration);
+}
+
+// The new screen glides in from the side of the tab that was tapped.
+function slide(step) {
+  if (!step || calm()) return;
+  $app.animate([{ opacity: 0, transform: `translateX(${Math.sign(step) * 28}px)` }, { opacity: 1, transform: 'none' }], { duration: 200, easing: 'cubic-bezier(.3,.8,.3,1)' });
+}
+
+function flood(card, color, open) {
+  if (calm()) return open();
+  // Cards grow from their own shape; list rows grow from their coloured badge.
+  const source = card.querySelector('.dot') || card, r = source.getBoundingClientRect();
+  const sheet = document.createElement('div');
+  sheet.className = 'flood'; sheet.style.background = color;
+  const full = { left: '0px', top: '0px', width: '100vw', height: '100dvh', borderRadius: '0px' };
+  Object.assign(sheet.style, full);
+  document.body.append(sheet);
+  sheet.animate([{ left: r.left + 'px', top: r.top + 'px', width: r.width + 'px', height: r.height + 'px', borderRadius: getComputedStyle(source).borderRadius }, full], { duration: 260, easing: EASE });
+  setTimeout(() => {
+    open();
+    // The same colour now pulls back into the question card, then clears to show the text.
+    const card = $app.querySelector('.qcard'), c = card.getBoundingClientRect();
+    const spot = { left: c.left + 'px', top: c.top + 'px', width: c.width + 'px', height: c.height + 'px', borderRadius: getComputedStyle(card).borderRadius };
+    sheet.animate([full, spot], { duration: 300, easing: EASE, fill: 'forwards' });
+    setTimeout(() => sheet.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 140, fill: 'forwards' }), 300);
+    setTimeout(() => sheet.remove(), 440);
+  }, 270);
+}
+
 document.addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return;
   const d = b.dataset;
-  if (d.tab) { tab = d.tab; render(); window.scrollTo(0, 0); }
-  else if (d.group) { group = d.group; render(); }
-  else if (d.topic) start(pool(d.topic), TOPIC[d.topic].name);
+  if (d.tab) { const order = [...$tabs.children].map(x => x.dataset.tab), from = order.indexOf(tab); tab = d.tab; render(); window.scrollTo(0, 0); slide(order.indexOf(tab) - from); }
+  else if (d.group) switchGroup(d.group);
+  else if (d.topic) flood(b, COL[TOPIC[d.topic].color], () => start(pool(d.topic), TOPIC[d.topic].name));
   else if (d.set) { save[d.set] = d.set === 'len' ? +d.val : d.val; persist(); render(); }
   else if (d.opt !== undefined && session && session.chosen === null) { session.chosen = +d.opt; answer(session.q.options[+d.opt] === session.q.correct); }
   else if (d.act === 'mix') start(BANK.filter(t => group === 'All' || TOPIC[t.topic].group === group), 'the daily mix');
