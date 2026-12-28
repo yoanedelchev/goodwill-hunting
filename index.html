@@ -1298,7 +1298,7 @@ const KEY = 'goodwill-hunting-v1';
 
 let save = { seen: {}, days: [], answered: 0, right: 0, len: 10, mode: 'choice', best: 0 };
 try { Object.assign(save, JSON.parse(localStorage.getItem(KEY)) || {}); } catch (e) {}
-const persist = () => { try { localStorage.setItem(KEY, JSON.stringify(save)); } catch (e) {} };
+const persist = () => { try { localStorage.setItem(KEY, JSON.stringify(save)); } catch (e) {} window.onSave?.(); };
 
 const $app = document.getElementById('app'), $tabs = document.getElementById('tabs');
 let tab = 'home', group = 'All', session = null;
@@ -1380,6 +1380,7 @@ function stats() {
     [[save.answered, 'answered', 'y'], [acc, 'accuracy', 'l'], [mastered(BANK), 'of ' + BANK.length + ' mastered', 'o'], [save.best, 'best run in a row', 'y']]
       .map(x => `<div class="stat" style="background:${COL[x[2]]}"><b>${x[0]}</b><span>${x[1]}</span></div>`).join('') + '</div>' +
     `<h2>Weakest first</h2>` + (tried.length ? `<div class="list">${tried.map(x => `<button class="item" data-topic="${x.t.id}"><span class="dot" style="background:${COL[x.t.color]}">${x.t.code}</span><span class="t"><b>${x.t.name}</b><small>${Math.round(x.r / x.n * 100)}% correct over ${x.n}</small><div class="bar"><i style="width:${x.r / x.n * 100}%"></i></div></span></button>`).join('')}</div>` : '<p class="empty">Take a quiz and your weak spots show up here.</p>') +
+    `<div id="sync">${window.syncState ? window.syncState() : ''}</div>` +
     `<button class="link" data-act="reset">Reset my progress</button>`;
 }
 
@@ -1455,7 +1456,7 @@ document.addEventListener('click', e => {
   else if (d.act === 'repeat') { const ids = new Set(session.items); start([...ids], session.title, ids.size); }
   else if (d.act === 'quit' || d.act === 'home') render();
   else if (d.act === 'reset') {
-    if (b.dataset.armed) { save = { seen: {}, days: [], answered: 0, right: 0, len: save.len, mode: save.mode, best: 0 }; persist(); render(); }
+    if (b.dataset.armed) { save = { seen: {}, days: [], answered: 0, right: 0, len: save.len, mode: save.mode, best: 0, resetAt: Date.now() }; persist(); render(); }
     else { b.dataset.armed = 1; b.textContent = 'Tap again to erase all progress'; }
   }
 });
@@ -1473,6 +1474,97 @@ document.addEventListener('keydown', e => {
 render();
 
 if ('serviceWorker' in navigator && location.protocol !== 'file:') navigator.serviceWorker.register('sw.js');
+</script>
+<script type="module">
+// Combines progress from two devices without counting the same answer twice.
+const canonical = v => JSON.stringify(v, (k, x) => x && typeof x === 'object' && !Array.isArray(x)
+  ? Object.fromEntries(Object.keys(x).sort().map(key => [key, x[key]])) : x);
+
+function merge(local, remote) {
+  if (!remote) return local;
+  // A reset on either device wins over anything saved before it.
+  const a = local.resetAt || 0, b = remote.resetAt || 0;
+  if (a !== b) return a > b ? local : { ...remote, len: local.len, mode: local.mode };
+  const seen = { ...remote.seen };
+  for (const [id, r] of Object.entries(local.seen || {})) if (!seen[id] || r[0] >= seen[id][0]) seen[id] = r;
+  const total = i => Object.values(seen).reduce((n, r) => n + r[i], 0);
+  const day = s => { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d).getTime(); };
+  return {
+    ...local,
+    seen,
+    days: [...new Set([...(local.days || []), ...(remote.days || [])])].sort((x, y) => day(x) - day(y)).slice(-400),
+    answered: Math.max(local.answered || 0, remote.answered || 0, total(0)),
+    right: Math.max(local.right || 0, remote.right || 0, total(1)),
+    best: Math.max(local.best || 0, remote.best || 0)
+  };
+}
+// Cross-device sync: Google sign-in plus one Firestore document per user (progress/{uid}).
+// Loaded as a module in the installable build only. The quiz works without it.
+import { initializeApp } from 'https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js';
+import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged } from 'https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js';
+import { getFirestore, doc, setDoc, onSnapshot } from 'https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js';
+
+// These values identify the project and are meant to be public. Access is controlled by the Firestore rules.
+const app = initializeApp({
+  apiKey: 'AIzaSyD24Ju4RfgOXcuwfd62An_Lj5wdvOsjbtE',
+  authDomain: 'goodwill-hunting-11577.firebaseapp.com',
+  projectId: 'goodwill-hunting-11577',
+  appId: '1:220498836178:web:f848396f93e1d6645b8b0b'
+});
+const auth = getAuth(app), db = getFirestore(app);
+let user = null, stop = null, ready = false, timer = 0, sent = '', status = '';
+
+const upload = () => {
+  if (!user || !ready) return;
+  const data = canonical(save);
+  if (data === sent) return;
+  sent = data;
+  setDoc(doc(db, 'progress', user.uid), { data }).then(
+    () => show('Progress synced'),
+    () => { sent = ''; show('Could not sync. Your progress is still saved on this device.'); });
+};
+
+function panel() {
+  if (!window.syncState) return;
+  const el = document.getElementById('sync');
+  if (el) el.innerHTML = window.syncState();
+}
+function show(text) { status = text; panel(); }
+window.syncState = () => '<h2>Sync</h2>' + (user
+  ? `<p>${status || 'Connecting…'}<br><small>${(user.email || '').replace(/</g, '&lt;')}</small></p><button class="link" data-sync="out">Sign out</button>`
+  : `<p>Sign in to keep your progress the same on every device.</p><button class="btn" data-sync="in">Sign in with Google</button>${status ? `<p><small>${status}</small></p>` : ''}`);
+
+window.onSave = () => { clearTimeout(timer); timer = setTimeout(upload, 1500); };
+
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-sync]'); if (!b) return;
+  status = '';
+  if (b.dataset.sync === 'out') signOut(auth);
+  else signInWithPopup(auth, new GoogleAuthProvider()).catch(err => show(`Sign-in did not finish (${err.code}).`));
+});
+
+onAuthStateChanged(auth, u => {
+  if (stop) stop();
+  user = u; stop = null; ready = false; sent = '';
+  panel();
+  if (!u) return;
+  stop = onSnapshot(doc(db, 'progress', u.uid), snap => {
+    if (snap.metadata.hasPendingWrites) return;
+    let remote = null;
+    try { remote = JSON.parse(snap.data().data); } catch (e) {}
+    const merged = merge(save, remote), changed = canonical(merged) !== canonical(save);
+    sent = remote ? canonical(remote) : '';
+    ready = true;
+    if (changed) {
+      save = merged;
+      try { localStorage.setItem(KEY, JSON.stringify(save)); } catch (e) {}
+      if (!session) render();
+    }
+    status = 'Progress synced';
+    upload(); panel();
+  }, () => show('Could not reach your saved progress.'));
+});
+panel();
 </script>
 </body>
 </html>
